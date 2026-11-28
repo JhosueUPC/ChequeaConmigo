@@ -63,14 +63,6 @@ landing-page-solucion/
 
 Es una simulación: no hay servidor ni cuentas reales. En la ventana **"Iniciar sesión"** elige el rol (Familiar de confianza o Moderador) o usa los botones de **acceso de demostración**, o escribe cualquier correo o celular peruano válido (9 dígitos, empieza con 9) y una contraseña de 6 caracteres o más.
 
-## Publicación en GitHub Pages (a cargo del líder)
-
-1. Sube el contenido de esta carpeta a la raíz del repositorio (rama `main`).
-2. En GitHub: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**.
-3. Verifica en la URL pública que carguen estilos, imágenes, la app móvil y los paneles.
-
-Todas las rutas son relativas, por lo que funcionan igual en local y en GitHub Pages.
-
 ## Accesibilidad
 
 - Estructura semántica, un `<h1>` por vista, navegación completa por teclado y foco visible.
