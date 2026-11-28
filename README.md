@@ -9,7 +9,7 @@
 | Integrante | Rol |
 |---|---|
 | Juan Jhosue Suasaca Yactayo | Líder del proyecto · 5.5 GitHub y 5.6 GitHub Pages |
-| Adriel Liam Soto Jaramillo | |
+| Adriel Liam Soto Jaramillo | — |
 | Edilson Espejo Tamayo | — |
 | Jheremy Eduardo Porras Zuñiga | — |
 | Jose Antonio Challco Ramirez | — |
