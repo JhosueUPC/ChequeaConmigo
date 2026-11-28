@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel del Moderador · ChequeaConmigo</title>
+  <meta name="description" content="Panel del Moderador de ChequeaConmigo: micro-tareas, análisis multimodal, editor de veredictos y repositorio comunitario.">
+  <meta name="theme-color" content="#0F2A4A">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0..1,0&amp;display=block">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="panel-page" data-page="panel-moderador">
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <header class="panel-header">
+    <div class="container panel-header__inner">
+      <a class="brand" href="../index.html">
+        <img src="../assets/icons/logo-chequeaconmigo.svg" alt="" width="44" height="44">
+        <span>
+          <span class="brand__name">ChequeaConmigo</span>
+          <span class="brand__tag">Panel del Moderador</span>
+        </span>
+      </a>
+      <div class="panel-user">
+        <span class="panel-user__name"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span><span id="panel-usuario">Ana Torres</span></span>
+        <a class="btn btn--ghost btn--sm" href="../index.html">
+          <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Volver a la landing</span>
+        </a>
+        <button type="button" class="btn btn--secondary btn--sm" data-cerrar-sesion>
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="panel-main">
+    <div class="container">
+      <div class="panel-title">
+        <div>
+          <h1>Panel del Moderador</h1>
+          <p>Elige una micro-tarea, revísala con las herramientas y publica un veredicto fácil de entender.</p>
+        </div>
+        <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span>Moderador voluntario</span>
+      </div>
+
+      <ul class="kpis">
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+          <span><span class="kpi__num" id="kpi-resueltos">3</span><span class="kpi__label">casos resueltos hoy</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+          <span><span class="kpi__num" id="kpi-familias">1 240</span><span class="kpi__label">familias protegidas por tus veredictos</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+          <span><span class="kpi__num">9 min</span><span class="kpi__label">tiempo promedio por caso</span></span>
+        </li>
+      </ul>
+
+      <div class="panel-grid">
+        <div class="panel-col">
+          <!-- 1. Cola de micro-tareas -->
+          <section class="card panel-card" aria-labelledby="cola-title" data-hu="HU-037">
+            <h2 id="cola-title"><span class="material-symbols-outlined" aria-hidden="true">checklist</span>Cola de Micro-Tareas</h2>
+            <div class="pill-group" role="group" aria-label="Filtrar micro-tareas por duración">
+              <button type="button" class="pill" aria-pressed="true" data-filtro-min="todos">Todos</button>
+              <button type="button" class="pill" aria-pressed="false" data-filtro-min="5">5 min</button>
+              <button type="button" class="pill" aria-pressed="false" data-filtro-min="10">10 min</button>
+              <button type="button" class="pill" aria-pressed="false" data-filtro-min="15">15 min</button>
+            </div>
+            <ul class="task-list" id="lista-tareas">
+              <li data-min="5">
+                <article class="task-card" id="tarea-t1">
+                  <span class="task-card__icon"><span class="material-symbols-outlined" aria-hidden="true">chat</span></span>
+                  <div>
+                    <h3>Cadena: “corte de agua” en Lima</h3>
+                    <p>Mensaje reenviado en grupos de WhatsApp de vecinos.</p>
+                    <div class="task-card__tags"><span class="badge badge--info">5 min</span><span class="badge badge--neutral">Texto</span></div>
+                  </div>
+                  <button type="button" class="btn btn--primary" data-aceptar="t1">Aceptar Caso</button>
+                </article>
+              </li>
+              <li data-min="10">
+                <article class="task-card" id="tarea-t2">
+                  <span class="task-card__icon"><span class="material-symbols-outlined" aria-hidden="true">image</span></span>
+                  <div>
+                    <h3>Imagen de “bono” con el logo del Estado</h3>
+                    <p>Captura que circula en Facebook con una dirección web sospechosa.</p>
+                    <div class="task-card__tags"><span class="badge badge--info">10 min</span><span class="badge badge--neutral">Imagen</span></div>
+                  </div>
+                  <button type="button" class="btn btn--primary" data-aceptar="t2">Aceptar Caso</button>
+                </article>
+              </li>
+              <li data-min="15">
+                <article class="task-card" id="tarea-t3">
+                  <span class="task-card__icon"><span class="material-symbols-outlined" aria-hidden="true">movie</span></span>
+                  <div>
+                    <h3>Video de un “médico” que vende una cura para la diabetes</h3>
+                    <p>Posible video manipulado que promociona un producto sin registro sanitario.</p>
+                    <div class="task-card__tags"><span class="badge badge--info">15 min</span><span class="badge badge--neutral">Video · Salud</span></div>
+                  </div>
+                  <button type="button" class="btn btn--primary" data-aceptar="t3">Aceptar Caso</button>
+                </article>
+              </li>
+              <li data-min="5">
+                <article class="task-card" id="tarea-t4">
+                  <span class="task-card__icon"><span class="material-symbols-outlined" aria-hidden="true">graphic_eq</span></span>
+                  <div>
+                    <h3>Audio de un “nieto detenido” que pide dinero</h3>
+                    <p>Nota de voz reenviada a adultos mayores en Arequipa.</p>
+                    <div class="task-card__tags"><span class="badge badge--info">5 min</span><span class="badge badge--neutral">Audio</span></div>
+                  </div>
+                  <button type="button" class="btn btn--primary" data-aceptar="t4">Aceptar Caso</button>
+                </article>
+              </li>
+              <li data-min="10">
+                <article class="task-card" id="tarea-t5">
+                  <span class="task-card__icon"><span class="material-symbols-outlined" aria-hidden="true">sms</span></span>
+                  <div>
+                    <h3>SMS de paquete retenido por S/ 2</h3>
+                    <p>Variante nueva que usa otra dirección web.</p>
+                    <div class="task-card__tags"><span class="badge badge--info">10 min</span><span class="badge badge--neutral">Texto</span></div>
+                  </div>
+                  <button type="button" class="btn btn--primary" data-aceptar="t5">Aceptar Caso</button>
+                </article>
+              </li>
+              <li data-min="15">
+                <article class="task-card" id="tarea-t6">
+                  <span class="task-card__icon"><span class="material-symbols-outlined" aria-hidden="true">movie</span></span>
+                  <div>
+                    <h3>Presentador de TV que anuncia una “inversión segura”</h3>
+                    <p>Video con una voz que podría haber sido creada por computadora.</p>
+                    <div class="task-card__tags"><span class="badge badge--info">15 min</span><span class="badge badge--neutral">Video</span></div>
+                  </div>
+                  <button type="button" class="btn btn--primary" data-aceptar="t6">Aceptar Caso</button>
+                </article>
+              </li>
+            </ul>
+            <p class="muted" id="tareas-vacio" hidden>No hay micro-tareas con esta duración.</p>
+            <p class="status-msg" id="cola-status" role="status"></p>
+          </section>
+
+          <!-- 4. Editor pedagógico de veredictos -->
+          <section class="card panel-card" aria-labelledby="editor-title" data-hu="HU-041 HU-042">
+            <h2 id="editor-title"><span class="material-symbols-outlined" aria-hidden="true">edit_document</span>Editor Pedagógico de Veredictos</h2>
+            <p class="muted">Escribe para personas mayores: frases cortas, la conclusión primero y sin palabras técnicas.</p>
+            <form id="form-veredicto" novalidate>
+              <div class="field">
+                <label for="ver-caso">Caso</label>
+                <input class="input" id="ver-caso" name="caso" type="text" readonly value="Acepta un caso de la cola" aria-describedby="ver-caso-ayuda">
+                <p class="field__hint" id="ver-caso-ayuda">Se completa al aceptar una micro-tarea.</p>
+              </div>
+              <div class="field">
+                <label for="ver-veredicto">Veredicto</label>
+                <select class="select" id="ver-veredicto" name="veredicto">
+                  <option value="FALSO">Falso / estafa</option>
+                  <option value="ENGAÑOSO">Engañoso (mezcla verdad y mentira)</option>
+                  <option value="VERDADERO">Verdadero</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ver-conclusion">Conclusión (obligatoria, va primero)</label>
+                <input class="input" id="ver-conclusion" name="conclusion" type="text" maxlength="80" aria-describedby="ver-conclusion-ayuda ver-conclusion-error">
+                <p class="field__hint" id="ver-conclusion-ayuda">Ejemplo: ES FALSO: el video fue manipulado.</p>
+                <p class="field__error" id="ver-conclusion-error"></p>
+              </div>
+              <div class="field">
+                <label for="ver-explicacion">Explicación sencilla (máximo 160 caracteres)</label>
+                <textarea class="textarea" id="ver-explicacion" name="explicacion" rows="3" aria-describedby="ver-contador ver-explicacion-error"></textarea>
+                <p class="char-count" id="ver-contador">0 / 160 caracteres</p>
+                <p class="field__error" id="ver-explicacion-error"></p>
+              </div>
+              <div id="jerga-region" aria-live="polite">
+                <div class="callout callout--warning" id="jerga-alerta" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                  <div>
+                    <p><strong>Encontramos palabras técnicas.</strong> Cámbialas por palabras sencillas:</p>
+                    <ul class="jerga-lista" id="jerga-lista"></ul>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--primary btn--lg btn--block">
+                <span class="material-symbols-outlined" aria-hidden="true">publish</span><span>Publicar Veredicto</span>
+              </button>
+              <p class="status-msg" id="editor-status" role="status"></p>
+            </form>
+          </section>
+        </div>
+
+        <div class="panel-col">
+          <!-- 2. Reserva temporal -->
+          <section class="card panel-card" aria-labelledby="reserva-title" data-hu="HU-038">
+            <h2 id="reserva-title"><span class="material-symbols-outlined" aria-hidden="true">timer</span>Reserva Temporal</h2>
+            <p id="reserva-vacia">Acepta un caso de la cola para reservarlo durante 20 minutos.</p>
+            <div id="reserva-activa" hidden>
+              <p>Caso reservado: <strong id="reserva-titulo">—</strong></p>
+              <span class="timer" id="reserva-timer" role="timer" aria-live="off" aria-describedby="reserva-ayuda">20:00</span>
+              <p class="field__hint" id="reserva-ayuda">Tiempo restante. Si se acaba, el caso vuelve a la cola.</p>
+              <button type="button" class="btn btn--secondary btn--block" id="btn-liberar">
+                <span class="material-symbols-outlined" aria-hidden="true">undo</span><span>Liberar caso</span>
+              </button>
+            </div>
+            <p class="status-msg" id="reserva-status" role="status"></p>
+          </section>
+
+          <!-- 3. Herramientas de análisis multimodal -->
+          <section class="card panel-card" aria-labelledby="tools-title" data-hu="HU-033 HU-034 HU-036">
+            <h2 id="tools-title"><span class="material-symbols-outlined" aria-hidden="true">biotech</span>Análisis Multimodal</h2>
+            <p id="tools-vacio">Acepta un caso para usar las herramientas.</p>
+            <div id="tools-activas" hidden>
+              <h3 class="tool-title">Fotogramas clave</h3>
+              <ul class="frames">
+                <li>
+                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="1">
+                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#1E3A5F"/><circle cx="80" cy="38" r="18" fill="#E2C7A9"/><rect x="52" y="58" width="56" height="32" rx="10" fill="#E2E8F0"/><rect x="72" y="45" width="16" height="3" rx="1.5" fill="#7A3E2B"/></svg>
+                    <span><span class="sr-only">Fotograma </span>00:02</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="2">
+                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#1E3A5F"/><circle cx="84" cy="38" r="18" fill="#E2C7A9"/><rect x="56" y="58" width="56" height="32" rx="10" fill="#E2E8F0"/><ellipse cx="84" cy="47" rx="7" ry="4" fill="#7A3E2B"/></svg>
+                    <span><span class="sr-only">Fotograma </span>00:07</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="3">
+                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#1E3A5F"/><circle cx="78" cy="38" r="18" fill="#D9BC9C"/><rect x="50" y="58" width="56" height="32" rx="10" fill="#E2E8F0"/><rect x="70" y="45" width="16" height="3" rx="1.5" fill="#7A3E2B"/><rect x="104" y="20" width="44" height="50" rx="6" fill="#FFFFFF"/><rect x="110" y="28" width="32" height="6" fill="#C62828"/></svg>
+                    <span><span class="sr-only">Fotograma </span>00:12</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="4">
+                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#0F2A4A"/><rect x="20" y="20" width="120" height="50" rx="8" fill="#FFFFFF"/><rect x="32" y="32" width="96" height="8" fill="#0F2A4A"/><rect x="32" y="48" width="60" height="8" fill="#1565C0"/></svg>
+                    <span><span class="sr-only">Fotograma </span>00:18</span>
+                  </button>
+                </li>
+              </ul>
+              <p class="tool-result" id="frame-resultado" aria-live="polite">Elige un fotograma para revisarlo.</p>
+
+              <h3 class="tool-title">Búsqueda inversa</h3>
+              <button type="button" class="btn btn--secondary btn--block" id="btn-busqueda">
+                <span class="material-symbols-outlined" aria-hidden="true">image_search</span><span>Buscar la imagen original</span>
+              </button>
+              <div class="tool-result" id="busqueda-resultado" aria-live="polite"></div>
+
+              <h3 class="tool-title">Sugerencias Minsa / Digemid</h3>
+              <div class="tool-result" id="sugerencias-salud"></div>
+            </div>
+          </section>
+
+          <!-- 5. Publicación al repositorio comunitario -->
+          <section class="card panel-card" aria-labelledby="repo-title" data-hu="HU-045">
+            <h2 id="repo-title"><span class="material-symbols-outlined" aria-hidden="true">public</span>Repositorio Comunitario</h2>
+            <p class="muted">Tus veredictos publicados aparecen aquí y en la landing.</p>
+            <ul class="repo-mini" id="repo-publicados">
+              <li class="item-row">
+                <div class="item-row__top"><strong>Falso corte de agua en todo Lima</strong><span class="badge badge--peligro">FALSO</span></div>
+                <p class="mb-0">Publicado el 26 de noviembre · 3 214 familias protegidas</p>
+              </li>
+            </ul>
+            <p><a href="../index.html#alertas">Ver el repositorio en la landing</a></p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer site-footer--slim">
+    <div class="container">
+      <p>© 2026 Clarify Innovation Labs · ChequeaConmigo · Proyecto académico UPC 1ASI0784 – HCI for UX Design.</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

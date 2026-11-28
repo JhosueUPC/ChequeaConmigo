@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es-PE" data-font="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChequeaConmigo · App del Adulto Mayor</title>
+  <meta name="description" content="App móvil ChequeaConmigo para el adulto mayor.">
+  <meta name="theme-color" content="#0F2A4A">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0..1,0&amp;display=block">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="app-page" data-page="app">
+  <div class="app-intro">
+    <p>App ChequeaConmigo para el adulto mayor</p>
+    <a href="../index.html#app-movil">Volver a la página principal</a>
+  </div>
+
+  <div class="app app-cargando" id="app">
+    <div class="app-statusbar" aria-hidden="true">
+      <span>9:41</span>
+      <span>
+        <span class="material-symbols-outlined" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined" aria-hidden="true">battery_full</span>
+      </span>
+    </div>
+
+    <main class="app-screens" id="app-main">
+
+      <!-- 1. INICIO DE SESIÓN Y PERMISOS -->
+      <section class="screen" id="scr-login" aria-labelledby="t-login">
+        <div class="app-brand">
+          <img src="../assets/icons/logo-chequeaconmigo.svg" alt="" width="88" height="88">
+          <p class="app-brand__name">ChequeaConmigo</p>
+          <p class="app-brand__tag">Tu escudo contra estafas</p>
+        </div>
+        <h1 id="t-login" tabindex="-1">Ingresa a tu cuenta</h1>
+        <form id="form-app-login" novalidate>
+          <div class="field">
+            <label for="app-telefono">Tu número de celular</label>
+            <input class="input input--xl" id="app-telefono" name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="987 654 321" aria-describedby="app-telefono-ayuda app-telefono-error">
+            <p class="field__hint" id="app-telefono-ayuda">Son 9 números y empieza con 9.</p>
+            <p class="field__error" id="app-telefono-error"></p>
+          </div>
+          <button type="submit" class="btn btn--primary btn--lg btn--block">
+            <span class="material-symbols-outlined" aria-hidden="true">login</span><span>Ingresar</span>
+          </button>
+        </form>
+
+        <section class="card permisos-card" id="permisos-card" aria-labelledby="t-permisos" hidden data-hu="HU-011 HU-020">
+          <h2 id="t-permisos" tabindex="-1">Permisos para protegerte</h2>
+          <p>Solo necesitamos dos permisos. Puedes cambiarlos cuando quieras.</p>
+          <div class="switch">
+            <div class="switch__text">
+              <label for="sw-contactos">Acceso a Contactos</label>
+              <p class="field__hint" id="sw-contactos-ayuda">Para identificar números que no tienes agregados.</p>
+            </div>
+            <input type="checkbox" role="switch" id="sw-contactos" aria-describedby="sw-contactos-ayuda">
+          </div>
+          <div class="switch">
+            <div class="switch__text">
+              <label for="sw-notificaciones">Acceso a Notificaciones</label>
+              <p class="field__hint" id="sw-notificaciones-ayuda">Para avisarte al instante si llega un mensaje peligroso.</p>
+            </div>
+            <input type="checkbox" role="switch" id="sw-notificaciones" aria-describedby="sw-notificaciones-ayuda">
+          </div>
+          <button type="button" class="btn btn--primary btn--lg btn--block" id="btn-activar">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span><span>Activar protección y entrar</span>
+          </button>
+          <p class="status-msg" id="permisos-status" role="status"></p>
+        </section>
+
+        <a class="btn btn--ghost back-to-site" href="../index.html">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Ir a la página de ChequeaConmigo</span>
+        </a>
+      </section>
+
+      <!-- 2. INICIO (PANTALLA PRINCIPAL) -->
+      <section class="screen" id="scr-inicio" aria-labelledby="t-inicio" hidden>
+        <div class="greeting">
+          <h1 id="t-inicio" tabindex="-1">Hola, Sra. Erna</h1>
+          <span class="badge badge--seguro"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified_user</span>Protección Activa</span>
+        </div>
+        <button type="button" class="mic-app" id="btn-mic" aria-pressed="false" data-hu="HU-001">
+          <span class="mic-app__circle"><span class="material-symbols-outlined icon-fill" aria-hidden="true">mic</span></span>
+          <span class="mic-app__label" id="mic-label">Toca el micrófono y cuenta tu duda</span>
+        </button>
+        <p class="status-msg text-center" id="mic-status" role="status"></p>
+        <div class="callout voz-aviso">
+          <span class="material-symbols-outlined" aria-hidden="true">record_voice_over</span>
+          <p>Modo solo voz activado: usa el micrófono para consultar.</p>
+        </div>
+        <button type="button" class="btn btn--secondary btn--lg btn--block solo-texto" data-ir="scr-consulta" data-hu="HU-009">
+          <span class="material-symbols-outlined" aria-hidden="true">edit_note</span><span>Escribir o adjuntar una consulta</span>
+        </button>
+        <h2 class="section-title">¿Qué te preocupa hoy?</h2>
+        <ul class="quick-list" data-hu="HU-003">
+          <li>
+            <button type="button" class="quick-card" data-rapida="bono">
+              <span class="material-symbols-outlined" aria-hidden="true">redeem</span>
+              <span>Me ofrecen un bono o premio</span>
+              <span class="material-symbols-outlined quick-card__chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="quick-card" data-rapida="desconocido">
+              <span class="material-symbols-outlined" aria-hidden="true">phone_in_talk</span>
+              <span>Me escribe un número desconocido</span>
+              <span class="material-symbols-outlined quick-card__chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="quick-card" data-rapida="dinero">
+              <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+              <span>Me piden dinero o datos del banco</span>
+              <span class="material-symbols-outlined quick-card__chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 3. NUEVA CONSULTA (IA · FAMILIAR DE CONFIANZA · MODERADOR) -->
+      <section class="screen" id="scr-consulta" aria-labelledby="t-consulta" hidden>
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-inicio">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver</span>
+          </button>
+        </div>
+        <h1 id="t-consulta" tabindex="-1">Nueva Consulta</h1>
+        <div class="field">
+          <label for="consulta-texto">Escribe o dicta tu duda</label>
+          <textarea class="textarea" id="consulta-texto" rows="4" placeholder="Ejemplo: Me llegó un mensaje que dice que gané un premio…" aria-describedby="consulta-ayuda consulta-error"></textarea>
+          <p class="field__hint" id="consulta-ayuda">Puedes copiar aquí el mensaje que te llegó.</p>
+          <p class="field__error" id="consulta-error"></p>
+        </div>
+        <div class="btn-stack">
+          <button type="button" class="btn btn--secondary btn--block" id="btn-dictar" aria-pressed="false" data-hu="HU-001">
+            <span class="material-symbols-outlined" aria-hidden="true">mic</span><span id="btn-dictar-texto">Dictar mi duda</span>
+          </button>
+          <div data-hu="HU-009">
+            <input type="file" id="consulta-archivo" class="sr-only file-input" accept="image/*">
+            <label for="consulta-archivo" class="attach-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
+              <span>Adjuntar mensaje o captura de pantalla</span>
+            </label>
+          </div>
+          <button type="button" class="btn btn--ghost btn--block" id="btn-adjunto-ejemplo">
+            <span class="material-symbols-outlined" aria-hidden="true">image</span><span>Usar una captura de ejemplo</span>
+          </button>
+        </div>
+        <div class="attach-preview" id="adjunto-preview" hidden>
+          <img id="adjunto-img" src="../assets/images/captura-ejemplo-mensaje.png" width="300" height="400" alt="Vista previa de la captura adjunta.">
+          <button type="button" class="btn btn--secondary btn--block" id="btn-quitar-adjunto">
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span><span>Quitar adjunto</span>
+          </button>
+        </div>
+        <p class="status-msg" id="consulta-status" role="status"></p>
+        <h2 class="section-title">¿Cómo quieres resolver esta duda?</h2>
+        <div class="choice-list">
+          <button type="button" class="choice-btn choice-btn--ia" id="btn-resolver-ia" data-hu="HU-017 HU-018 HU-019">
+            <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
+            <span><span class="choice-btn__title">Responder ahora con IA</span><span class="choice-btn__sub">Respuesta inmediata en segundos.</span></span>
+          </button>
+          <button type="button" class="choice-btn" id="btn-resolver-familiar" data-hu="HU-022">
+            <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span>
+            <span><span class="choice-btn__title">Consultar a mi familiar de confianza</span><span class="choice-btn__sub">Se la enviamos a <span data-familiar-nombre>Carlos Quispe</span> para que la revise.</span></span>
+          </button>
+          <button type="button" class="choice-btn" id="btn-resolver-moderador">
+            <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>
+            <span><span class="choice-btn__title">Consultar a un moderador</span><span class="choice-btn__sub">Un moderador voluntario la revisa y te responde.</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4a. ANALIZANDO CON IA -->
+      <section class="screen" id="scr-analizando" aria-labelledby="t-analizando" hidden>
+        <div class="loading-screen">
+          <span class="material-symbols-outlined" aria-hidden="true">manage_search</span>
+          <h1 id="t-analizando" tabindex="-1">Analizando tu consulta</h1>
+          <p>Nuestra IA está revisando tu consulta…</p>
+          <div class="progress" id="analisis-barra" role="progressbar" aria-labelledby="t-analizando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress__bar" id="analisis-relleno"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4b. RESULTADO SEMÁFORO -->
+      <section class="screen" id="scr-resultado" aria-labelledby="t-resultado" hidden>
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-inicio">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver al inicio</span>
+          </button>
+        </div>
+        <h1 id="t-resultado" tabindex="-1">Tu resultado</h1>
+        <div id="resultado-contenedor" data-hu="HU-005 HU-007"></div>
+        <div class="result-actions">
+          <button type="button" class="btn btn--primary btn--lg btn--block" id="btn-escuchar" data-hu="HU-006">
+            <span class="material-symbols-outlined" aria-hidden="true">volume_up</span><span id="btn-escuchar-texto">Escuchar explicación en voz alta</span>
+          </button>
+          <button type="button" class="btn btn--danger btn--lg btn--block" id="btn-bloquear" data-hu="HU-015">
+            <span class="material-symbols-outlined" aria-hidden="true">block</span><span>Borrar y bloquear remitente</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" id="btn-deshacer-bloqueo" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">undo</span><span>Deshacer bloqueo</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" id="btn-dudas-familiar">
+            <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span><span>¿Aún tienes dudas? Enviar a mi familiar de confianza</span>
+          </button>
+        </div>
+        <p class="status-msg" id="resultado-status" role="status"></p>
+        <details class="reasons">
+          <summary>¿Por qué dice esto?</summary>
+          <ul id="resultado-motivos"></ul>
+        </details>
+        <p class="ai-note">La IA puede equivocarse. Si tienes dudas, consulta a tu familiar de confianza antes de hacer algo.</p>
+      </section>
+
+      <!-- 5a. CONSULTA ENVIADA AL FAMILIAR DE CONFIANZA -->
+      <section class="screen" id="scr-enviado" aria-labelledby="t-enviado" hidden>
+        <div class="sent-hero">
+          <span class="material-symbols-outlined icon-fill" aria-hidden="true">check_circle</span>
+          <h1 id="t-enviado" tabindex="-1">Consulta enviada a tu familiar de confianza</h1>
+          <p class="mb-0">Te avisaremos apenas te responda.</p>
+        </div>
+        <article class="card person-card" aria-label="Tu familiar de confianza">
+          <span class="avatar" aria-hidden="true" data-familiar-iniciales>CQ</span>
+          <div class="person-card__info">
+            <p class="person-card__name" data-familiar-nombre>Carlos Quispe</p>
+            <p class="mb-0 muted">Tu familiar de confianza</p>
+            <span class="badge badge--dudoso"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Enviado · Esperando respuesta</span>
+          </div>
+        </article>
+        <p class="field-label section-title">Tu consulta:</p>
+        <blockquote class="quote" id="enviado-preview">—</blockquote>
+        <div class="btn-stack">
+          <a class="btn btn--primary btn--lg btn--block" href="tel:+51987654321" data-familiar-tel data-hu="HU-031">
+            <span class="material-symbols-outlined" aria-hidden="true">call</span><span>Llamar a <span data-familiar-nombre-corto>Carlos</span> ahora</span>
+          </a>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" data-ir="scr-inicio">
+            <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Volver al Inicio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5b. CONSULTA ENVIADA A UN MODERADOR -->
+      <section class="screen" id="scr-enviado-moderador" aria-labelledby="t-enviado-moderador" hidden>
+        <div class="sent-hero">
+          <span class="material-symbols-outlined icon-fill" aria-hidden="true">check_circle</span>
+          <h1 id="t-enviado-moderador" tabindex="-1">Consulta enviada a un moderador</h1>
+          <p class="mb-0" id="enviado-mod-ayuda">Un moderador voluntario la revisará y te responderá aquí, en Reportes.</p>
+        </div>
+        <article class="card person-card" aria-label="Moderadores de ChequeaConmigo">
+          <span class="avatar avatar--moderador" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">shield_person</span></span>
+          <div class="person-card__info">
+            <p class="person-card__name">Moderadores de ChequeaConmigo</p>
+            <p class="mb-0 muted">Voluntarios que verifican casos difíciles</p>
+            <span class="badge badge--dudoso" id="enviado-mod-estado"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span>Enviado · Esperando revisión</span></span>
+          </div>
+        </article>
+        <p class="field-label section-title">Tu consulta:</p>
+        <blockquote class="quote" id="enviado-mod-preview">—</blockquote>
+        <div class="callout" id="enviado-mod-respuesta" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>
+          <p class="mb-0"><strong>Respuesta del moderador:</strong> <span id="enviado-mod-respuesta-texto"></span></p>
+        </div>
+        <div class="btn-stack section-title">
+          <button type="button" class="btn btn--primary btn--lg btn--block" data-ir="scr-hist-consultas">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span><span>Ver mi historial de consultas</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" data-ir="scr-inicio">
+            <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Volver al Inicio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 6a. REPORTES: DOS BLOQUES GRANDES -->
+      <section class="screen" id="scr-reportes" aria-labelledby="t-reportes" hidden>
+        <h1 id="t-reportes" tabindex="-1">Reportes</h1>
+        <p>¿Qué quieres revisar?</p>
+        <ul class="report-blocks">
+          <li>
+            <button type="button" class="report-block" data-ir="scr-hist-consultas">
+              <span class="report-block__icon" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">forum</span></span>
+              <span class="report-block__text">
+                <span class="report-block__title">Ver historial de consultas</span>
+                <span class="report-block__desc">Las dudas que resolviste con la IA, tu familiar de confianza o un moderador.</span>
+                <span class="report-block__count" id="bloque-consultas-total"></span>
+              </span>
+              <span class="material-symbols-outlined report-block__chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="report-block report-block--notif" data-ir="scr-hist-notif" data-hu="HU-011 HU-020">
+              <span class="report-block__icon" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></span>
+              <span class="report-block__text">
+                <span class="report-block__title">Ver historial de notificaciones</span>
+                <span class="report-block__desc">Los mensajes que ChequeaConmigo revisó en tu celular.</span>
+                <span class="report-block__count" id="bloque-notif-total"></span>
+              </span>
+              <span class="material-symbols-outlined report-block__chev" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 6b. HISTORIAL DE CONSULTAS (4 FILTROS) -->
+      <section class="screen" id="scr-hist-consultas" aria-labelledby="t-hist-consultas" hidden>
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-reportes">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver a Reportes</span>
+          </button>
+        </div>
+        <h1 id="t-hist-consultas" tabindex="-1">Historial de consultas</h1>
+        <div class="pill-group" role="group" aria-label="Filtrar consultas">
+          <button type="button" class="pill" aria-pressed="true" data-filtro-hist="todas">Todas</button>
+          <button type="button" class="pill" aria-pressed="false" data-filtro-hist="ia">Con IA</button>
+          <button type="button" class="pill" aria-pressed="false" data-filtro-hist="familiar">Familiar de confianza</button>
+          <button type="button" class="pill" aria-pressed="false" data-filtro-hist="moderador">Moderador</button>
+        </div>
+        <ul class="hist-list" id="hist-lista"></ul>
+        <p class="muted" id="hist-vacio" hidden>No hay consultas con este filtro.</p>
+        <p class="sr-only" id="hist-status" role="status"></p>
+      </section>
+
+      <!-- 6c. HISTORIAL DE NOTIFICACIONES (SIN FILTROS) -->
+      <section class="screen" id="scr-hist-notif" aria-labelledby="t-hist-notif" hidden data-hu="HU-011 HU-020">
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-reportes">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver a Reportes</span>
+          </button>
+        </div>
+        <h1 id="t-hist-notif" tabindex="-1">Historial de notificaciones</h1>
+        <p class="field__hint">Notificaciones que ChequeaConmigo analizó en tu celular. Las no seguras también le llegan a tu familiar de confianza.</p>
+        <ul class="hist-list" id="notif-lista"></ul>
+      </section>
+
+      <!-- 6d. DETALLE DE NOTIFICACIÓN ANALIZADA -->
+      <section class="screen" id="scr-notificacion" aria-labelledby="t-notificacion" hidden>
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-hist-notif">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver al historial de notificaciones</span>
+          </button>
+        </div>
+        <h1 id="t-notificacion" tabindex="-1">Notificación no segura</h1>
+        <p class="mb-0"><strong class="contact-number" id="notif-remitente">+51 984 512 337</strong></p>
+        <p class="badge-line" id="notif-etiquetas"></p>
+        <p class="field-label">Mensaje recibido:</p>
+        <div class="msg-bubble" id="notif-mensaje"></div>
+        <p class="field__hint link-note"><span class="material-symbols-outlined" aria-hidden="true">link_off</span>Por tu seguridad, los enlaces están desactivados.</p>
+        <div class="btn-stack">
+          <button type="button" class="btn btn--primary btn--lg btn--block" id="btn-contacto-ia">
+            <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span><span>Analizar con IA</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" id="btn-contacto-familiar">
+            <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span><span>Enviar a mi familiar de confianza</span>
+          </button>
+          <button type="button" class="btn btn--danger btn--lg btn--block" id="btn-contacto-bloquear">
+            <span class="material-symbols-outlined" aria-hidden="true">block</span><span>Bloquear número</span>
+          </button>
+        </div>
+        <p class="status-msg" id="contacto-status" role="status"></p>
+      </section>
+
+      <!-- 7. APRENDER -->
+      <section class="screen" id="scr-aprender" aria-labelledby="t-aprender" hidden>
+        <h1 id="t-aprender" tabindex="-1">Aprende a cuidarte</h1>
+        <p>Estafas que circulan hoy. Escúchalas o léelas en 2 minutos.</p>
+        <ul class="learn-list">
+          <li>
+            <article class="card learn-card">
+              <h2>El falso bono del Estado</h2>
+              <div class="learn-card__meta">
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+              </div>
+              <p>Te dicen que ganaste un bono y te piden tu clave para cobrarlo.</p>
+              <div class="learn-card__detail" id="leccion-bono" hidden>
+                <ul>
+                  <li>El Estado nunca te pide claves ni pagos.</li>
+                  <li>Los bonos solo se consultan en gob.pe con tu DNI.</li>
+                  <li>Si te llega un enlace raro, no lo abras: bórralo.</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn--secondary btn--block" data-leccion="bono" aria-expanded="false" aria-controls="leccion-bono">
+                <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+              </button>
+            </article>
+          </li>
+          <li>
+            <article class="card learn-card">
+              <h2>La estafa del paquete de S/ 2</h2>
+              <div class="learn-card__meta">
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+              </div>
+              <p>Un SMS dice que tu paquete está retenido y que debes pagar S/ 2.</p>
+              <div class="learn-card__detail" id="leccion-paquete" hidden>
+                <ul>
+                  <li>Las empresas de envío no cobran por mensaje.</li>
+                  <li>Pagar “solo S/ 2” entrega los datos de tu tarjeta.</li>
+                  <li>Si esperas un envío, llama tú a la tienda.</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn--secondary btn--block" data-leccion="paquete" aria-expanded="false" aria-controls="leccion-paquete">
+                <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+              </button>
+            </article>
+          </li>
+          <li>
+            <article class="card learn-card">
+              <h2>El familiar en apuros por WhatsApp</h2>
+              <div class="learn-card__meta">
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+              </div>
+              <p>Alguien dice ser tu nieto o hijo, escribe desde un número nuevo y pide dinero urgente.</p>
+              <div class="learn-card__detail" id="leccion-familiar" hidden>
+                <ul>
+                  <li>Llama al número de siempre de tu familiar.</li>
+                  <li>Haz una pregunta que solo él o ella sepa.</li>
+                  <li>Nunca deposites dinero por presión.</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn--secondary btn--block" data-leccion="familiar" aria-expanded="false" aria-controls="leccion-familiar">
+                <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+              </button>
+            </article>
+          </li>
+          <li>
+            <article class="card learn-card">
+              <h2>Llamadas y mensajes falsos del banco</h2>
+              <div class="learn-card__meta">
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+              </div>
+              <p>Te llaman “del banco” por un supuesto movimiento raro y te piden tu clave o un código.</p>
+              <div class="learn-card__detail" id="leccion-banco" hidden>
+                <ul>
+                  <li>El banco nunca pide claves ni códigos por teléfono.</li>
+                  <li>Cuelga y llama tú al número de tu tarjeta.</li>
+                  <li>No instales aplicaciones que te indiquen.</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn--secondary btn--block" data-leccion="banco" aria-expanded="false" aria-controls="leccion-banco">
+                <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+              </button>
+            </article>
+          </li>
+        </ul>
+        <p class="sr-only" id="aprender-status" role="status"></p>
+
+        <article class="card quiz-cta section-title" aria-labelledby="quiz-cta-app-title">
+          <span class="quiz-cta__icon" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">quiz</span></span>
+          <div>
+            <h2 id="quiz-cta-app-title">Encuesta: ¿entendiste?</h2>
+            <p>4 preguntas cortas para comprobar lo que aprendiste.</p>
+          </div>
+          <button type="button" class="btn btn--primary btn--lg btn--block" data-ir="scr-encuesta">
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span><span>Comenzar encuesta</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- 7b. ENCUESTA (VISTA DEDICADA) -->
+      <section class="screen" id="scr-encuesta" aria-labelledby="t-encuesta" hidden>
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-aprender">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver a Aprender</span>
+          </button>
+        </div>
+        <h1 id="t-encuesta" tabindex="-1">Encuesta: ¿entendiste?</h1>
+        <form class="quiz quiz--vista" id="quiz-app" data-cuestionario novalidate aria-labelledby="t-encuesta">
+          <p>Responde 4 preguntas cortas.</p>
+          <fieldset class="quiz-q" data-correcta="b" data-explicacion="El Estado nunca pide claves. Los bonos solo se consultan en gob.pe." aria-describedby="qa1-fb">
+            <legend>1. Te dicen que ganaste un bono y te piden tu clave. ¿Qué haces?</legend>
+            <div class="quiz-options">
+              <label class="option-card"><input type="radio" name="qa1" value="a"><span>Doy mi clave para cobrarlo.</span></label>
+              <label class="option-card"><input type="radio" name="qa1" value="b"><span>No respondo y le pregunto a mi familiar.</span></label>
+              <label class="option-card"><input type="radio" name="qa1" value="c"><span>Lo reenvío a mis amigos.</span></label>
+            </div>
+            <p class="quiz-feedback" id="qa1-fb"></p>
+          </fieldset>
+          <fieldset class="quiz-q" data-correcta="b" data-explicacion="Las empresas de envío no cobran por mensaje." aria-describedby="qa2-fb">
+            <legend>2. Un SMS te pide pagar S/ 2 por un paquete. ¿Pagas?</legend>
+            <div class="quiz-options">
+              <label class="option-card"><input type="radio" name="qa2" value="a"><span>Sí, es poco dinero.</span></label>
+              <label class="option-card"><input type="radio" name="qa2" value="b"><span>No, es una trampa.</span></label>
+              <label class="option-card"><input type="radio" name="qa2" value="c"><span>Sí, si tiene logo.</span></label>
+            </div>
+            <p class="quiz-feedback" id="qa2-fb"></p>
+          </fieldset>
+          <fieldset class="quiz-q" data-correcta="a" data-explicacion="Llama siempre al número que ya conoces." aria-describedby="qa3-fb">
+            <legend>3. Tu “nieto” escribe desde un número nuevo y pide dinero. ¿Qué haces?</legend>
+            <div class="quiz-options">
+              <label class="option-card"><input type="radio" name="qa3" value="a"><span>Lo llamo a su número de siempre.</span></label>
+              <label class="option-card"><input type="radio" name="qa3" value="b"><span>Le deposito rápido.</span></label>
+              <label class="option-card"><input type="radio" name="qa3" value="c"><span>Le pido una foto.</span></label>
+            </div>
+            <p class="quiz-feedback" id="qa3-fb"></p>
+          </fieldset>
+          <fieldset class="quiz-q" data-correcta="c" data-explicacion="El banco nunca pide códigos ni claves." aria-describedby="qa4-fb">
+            <legend>4. “El banco” te pide el código que te llegó. ¿Qué haces?</legend>
+            <div class="quiz-options">
+              <label class="option-card"><input type="radio" name="qa4" value="a"><span>Se lo doy.</span></label>
+              <label class="option-card"><input type="radio" name="qa4" value="b"><span>Doy la mitad.</span></label>
+              <label class="option-card"><input type="radio" name="qa4" value="c"><span>Cuelgo y llamo yo a mi banco.</span></label>
+            </div>
+            <p class="quiz-feedback" id="qa4-fb"></p>
+          </fieldset>
+          <div class="btn-stack">
+            <button type="submit" class="btn btn--primary btn--lg btn--block">
+              <span class="material-symbols-outlined" aria-hidden="true">fact_check</span><span>Comprobar respuestas</span>
+            </button>
+            <button type="button" class="btn btn--secondary btn--block" data-reiniciar hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span><span>Intentar de nuevo</span>
+            </button>
+          </div>
+          <p class="status-msg quiz-resultado" role="status" data-resultado></p>
+          <button type="button" class="btn btn--secondary btn--lg btn--block section-title" data-ir="scr-aprender">
+            <span class="material-symbols-outlined" aria-hidden="true">school</span><span>Volver a los temas de Aprender</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- 8a. MI PERFIL -->
+      <section class="screen" id="scr-perfil" aria-labelledby="t-perfil" hidden>
+        <h1 id="t-perfil" tabindex="-1">Mi Perfil</h1>
+        <div class="profile-head">
+          <span class="avatar avatar--lg" aria-hidden="true">EQ</span>
+          <h2>Erna Quispe</h2>
+          <span class="badge badge--seguro"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified_user</span>Estado: Protegida</span>
+        </div>
+        <article class="card">
+          <h2 class="card-title">Mi familiar de confianza</h2>
+          <div class="person-card">
+            <span class="avatar" aria-hidden="true" data-familiar-iniciales>CQ</span>
+            <div class="person-card__info">
+              <p class="person-card__name" data-familiar-nombre>Carlos Quispe</p>
+              <span class="badge badge--seguro"><span class="material-symbols-outlined" aria-hidden="true">wifi</span>Conectado</span>
+            </div>
+          </div>
+          <a class="btn btn--primary btn--lg btn--block card-action" href="tel:+51987654321" data-familiar-tel data-hu="HU-031">
+            <span class="material-symbols-outlined" aria-hidden="true">call</span><span>Llamar a <span data-familiar-nombre-corto>Carlos</span></span>
+          </a>
+        </article>
+        <div class="btn-stack section-title">
+          <button type="button" class="btn btn--secondary btn--lg btn--block" data-ir="scr-config">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span><span>Configuraciones de la App</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--block" id="btn-cerrar-sesion">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 8b. CONFIGURACIONES -->
+      <section class="screen" id="scr-config" aria-labelledby="t-config" hidden>
+        <div class="screen-bar">
+          <button type="button" class="btn btn--ghost" data-ir="scr-perfil">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver a Mi Perfil</span>
+          </button>
+        </div>
+        <h1 id="t-config" tabindex="-1">Configuraciones</h1>
+
+        <section class="card settings-group" aria-labelledby="cfg-familiar-title">
+          <h2 id="cfg-familiar-title">Mi familiar de confianza</h2>
+          <p class="muted">Actual: <strong data-familiar-nombre>Carlos Quispe</strong></p>
+          <form id="form-cfg-familiar" novalidate>
+            <div class="field">
+              <label for="cfg-familiar-nombre">Nombre completo</label>
+              <input class="input" id="cfg-familiar-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="cfg-familiar-nombre-error">
+              <p class="field__error" id="cfg-familiar-nombre-error"></p>
+            </div>
+            <div class="field">
+              <label for="cfg-familiar-telefono">Celular</label>
+              <input class="input" id="cfg-familiar-telefono" name="telefono" type="tel" inputmode="numeric" maxlength="11" aria-describedby="cfg-familiar-telefono-ayuda cfg-familiar-telefono-error">
+              <p class="field__hint" id="cfg-familiar-telefono-ayuda">9 números, empieza con 9.</p>
+              <p class="field__error" id="cfg-familiar-telefono-error"></p>
+            </div>
+            <button type="submit" class="btn btn--secondary btn--block">
+              <span class="material-symbols-outlined" aria-hidden="true">person_add</span><span>Incluir o cambiar familiar de confianza</span>
+            </button>
+            <p class="status-msg" id="cfg-familiar-status" role="status"></p>
+          </form>
+        </section>
+
+        <section class="card settings-group" aria-labelledby="cfg-prot-title">
+          <h2 id="cfg-prot-title">Protección y voz</h2>
+          <div class="switch" data-hu="HU-011 HU-020">
+            <div class="switch__text">
+              <label for="cfg-auto-analizar">Analizar automáticamente contactos no agregados</label>
+              <p class="field__hint" id="cfg-auto-analizar-ayuda">Revisamos los mensajes de números que no tienes guardados.</p>
+            </div>
+            <input type="checkbox" role="switch" id="cfg-auto-analizar" aria-describedby="cfg-auto-analizar-ayuda">
+          </div>
+          <div class="switch">
+            <div class="switch__text">
+              <label for="cfg-solo-voz">Restricción por voz (usar solo comandos de voz)</label>
+              <p class="field__hint" id="cfg-solo-voz-ayuda">Oculta los botones de escribir y deja solo el micrófono.</p>
+            </div>
+            <input type="checkbox" role="switch" id="cfg-solo-voz" aria-describedby="cfg-solo-voz-ayuda">
+          </div>
+          <div class="switch" data-hu="HU-006">
+            <div class="switch__text">
+              <label for="cfg-leer-auto">Leer respuestas en voz alta automáticamente</label>
+              <p class="field__hint" id="cfg-leer-auto-ayuda">Escucharás cada resultado sin tocar nada.</p>
+            </div>
+            <input type="checkbox" role="switch" id="cfg-leer-auto" aria-describedby="cfg-leer-auto-ayuda">
+          </div>
+        </section>
+
+        <section class="card settings-group" aria-labelledby="cfg-vista-title" data-hu="HU-014">
+          <h2 id="cfg-vista-title">Pantalla</h2>
+          <fieldset>
+            <legend>Tamaño de letra</legend>
+            <div class="segmented">
+              <label class="option-card">
+                <input type="radio" name="cfg-tamano" value="normal" id="cfg-tamano-normal">
+                <span>Normal</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="cfg-tamano" value="grande" id="cfg-tamano-grande">
+                <span>Grande</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="cfg-tamano" value="muy-grande" id="cfg-tamano-muy-grande">
+                <span>Muy Grande</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="switch">
+            <div class="switch__text">
+              <label for="cfg-modo-oscuro">Modo Oscuro</label>
+              <p class="field__hint" id="cfg-modo-oscuro-ayuda">Fondo oscuro con letras claras.</p>
+            </div>
+            <input type="checkbox" role="switch" id="cfg-modo-oscuro" aria-describedby="cfg-modo-oscuro-ayuda">
+          </div>
+        </section>
+
+        <button type="button" class="btn btn--primary btn--lg btn--block" id="btn-guardar-config">
+          <span class="material-symbols-outlined" aria-hidden="true">save</span><span>Guardar cambios</span>
+        </button>
+        <p class="status-msg status-msg--ok" id="config-status" role="status"></p>
+      </section>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (máximo 4 opciones · HU-012) -->
+    <nav class="tabbar" id="tabbar" aria-label="Menú de la app" hidden data-hu="HU-012 HU-013">
+      <ul>
+        <li><button type="button" data-tab="scr-inicio" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Inicio</span></button></li>
+        <li><button type="button" data-tab="scr-reportes"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span><span>Reportes</span></button></li>
+        <li><button type="button" data-tab="scr-aprender"><span class="material-symbols-outlined" aria-hidden="true">school</span><span>Aprender</span></button></li>
+        <li><button type="button" data-tab="scr-perfil"><span class="material-symbols-outlined" aria-hidden="true">person</span><span>Mi perfil</span></button></li>
+      </ul>
+    </nav>
+
+    <!-- Confirmación antes de una acción difícil de revertir -->
+    <dialog class="dialog" id="dlg-bloquear" aria-labelledby="bloq-title" aria-describedby="bloq-desc">
+      <div class="dialog__body">
+        <h2 id="bloq-title">¿Borrar y bloquear?</h2>
+        <p id="bloq-desc">Borraremos el mensaje y este remitente ya no podrá escribirte. Podrás deshacerlo después.</p>
+        <div class="btn-stack">
+          <button type="button" class="btn btn--danger btn--lg btn--block" id="btn-confirmar-bloqueo">
+            <span class="material-symbols-outlined" aria-hidden="true">block</span><span>Sí, borrar y bloquear</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" data-cerrar-dialogo>Cancelar</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

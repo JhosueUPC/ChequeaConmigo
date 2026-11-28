@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel del Familiar de confianza · ChequeaConmigo</title>
+  <meta name="description" content="Panel del Familiar de confianza de ChequeaConmigo: fichas de notificaciones no seguras, consultas y contacto de rescate.">
+  <meta name="theme-color" content="#0F2A4A">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0..1,0&amp;display=block">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="panel-page" data-page="panel-familiar">
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <header class="panel-header">
+    <div class="container panel-header__inner">
+      <a class="brand" href="../index.html">
+        <img src="../assets/icons/logo-chequeaconmigo.svg" alt="" width="44" height="44">
+        <span>
+          <span class="brand__name">ChequeaConmigo</span>
+          <span class="brand__tag">Panel del Familiar de confianza</span>
+        </span>
+      </a>
+      <div class="panel-user">
+        <span class="panel-user__name"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span><span id="panel-usuario">Carlos Quispe</span></span>
+        <a class="btn btn--ghost btn--sm" href="../index.html">
+          <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Volver a la landing</span>
+        </a>
+        <button type="button" class="btn btn--secondary btn--sm" data-cerrar-sesion>
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="panel-main js-cargando">
+    <div class="container">
+      <div class="panel-title">
+        <div>
+          <h1>Panel del Familiar de confianza</h1>
+          <p>Cuidas a <strong>Erna Quispe</strong> · Última actividad hace 5 minutos</p>
+        </div>
+        <span class="badge badge--seguro"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified_user</span>Erna está protegida</span>
+      </div>
+
+      <ul class="kpis">
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+          <span><span class="kpi__num" id="kpi-alertas">1</span><span class="kpi__label">fichas de riesgo financiero pendientes</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+          <span><span class="kpi__num" id="kpi-consultas">0</span><span class="kpi__label">consultas de Erna por responder</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+          <span><span class="kpi__num">14</span><span class="kpi__label">estafas bloqueadas este mes</span></span>
+        </li>
+      </ul>
+
+      <div class="panel-grid">
+        <div class="panel-col">
+          <!-- Fichas Ejecutivas de Incidencia generadas por notificaciones no seguras -->
+          <section class="card panel-card" aria-labelledby="fichas-title" data-hu="HU-025 HU-026 HU-029 HU-031">
+            <h2 id="fichas-title"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>Notificaciones no seguras de Erna</h2>
+            <p class="muted">Cada notificación no segura detectada en el celular de Erna genera una Ficha Ejecutiva de Incidencia. Elige qué quieres revisar:</p>
+            <div class="pill-group" role="group" aria-label="Filtrar fichas por nivel de riesgo">
+              <button type="button" class="pill" aria-pressed="true" data-filtro-riesgo="financiero">Riesgo financiero (grave)</button>
+              <button type="button" class="pill" aria-pressed="false" data-filtro-riesgo="medio">Riesgo medio / dudoso</button>
+            </div>
+            <ul class="ficha-list" id="lista-fichas"></ul>
+            <p class="status-msg" id="familiar-status" role="status"></p>
+          </section>
+
+          <section class="card panel-card" aria-labelledby="consultas-title" data-hu="HU-022">
+            <h2 id="consultas-title"><span class="material-symbols-outlined" aria-hidden="true">forum</span>Consultas que Erna te envió</h2>
+            <p class="muted">Llegan desde la app cuando Erna elige “Consultar a mi familiar de confianza”.</p>
+            <ul class="item-list" id="lista-consultas"></ul>
+            <p class="status-msg" id="consultas-status" role="status"></p>
+          </section>
+        </div>
+
+        <div class="panel-col">
+          <section class="card panel-card privacy-card" aria-labelledby="priv-title" data-hu="HU-023">
+            <h2 id="priv-title"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Privacidad estricta</h2>
+            <ul class="privacy-list">
+              <li><span class="material-symbols-outlined ok" aria-hidden="true">check_circle</span><span>Solo recibes alertas de <strong>riesgo financiero grave</strong>.</span></li>
+              <li><span class="material-symbols-outlined ok" aria-hidden="true">check_circle</span><span>Ves el remitente, el tipo de amenaza y la acción sugerida.</span></li>
+              <li><span class="material-symbols-outlined no" aria-hidden="true">cancel</span><span><strong>Nunca</strong> ves los chats privados de Erna.</span></li>
+              <li><span class="material-symbols-outlined no" aria-hidden="true">cancel</span><span><strong>Nunca</strong> accedes a su cámara, galería ni ubicación.</span></li>
+            </ul>
+          </section>
+
+          <section class="card panel-card" aria-labelledby="espejo-title" data-hu="HU-022">
+            <h2 id="espejo-title"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>Alerta espejo condicional</h2>
+            <p>Recibes una copia de la alerta solo cuando se cumple la condición elegida.</p>
+            <div class="switch">
+              <div class="switch__text">
+                <label for="sw-espejo-grave">Riesgo financiero grave (dinero, claves o tarjetas)</label>
+                <p class="field__hint" id="sw-espejo-grave-ayuda">Siempre activo para proteger a Erna.</p>
+              </div>
+              <input type="checkbox" role="switch" id="sw-espejo-grave" checked disabled aria-describedby="sw-espejo-grave-ayuda">
+            </div>
+            <div class="switch">
+              <div class="switch__text">
+                <label for="sw-espejo-medio">También riesgo medio (mensajes dudosos)</label>
+                <p class="field__hint" id="sw-espejo-medio-ayuda">Recibirás más avisos.</p>
+              </div>
+              <input type="checkbox" role="switch" id="sw-espejo-medio" aria-describedby="sw-espejo-medio-ayuda">
+            </div>
+            <p class="status-msg" id="espejo-status" role="status"></p>
+          </section>
+
+          <section class="card panel-card" aria-labelledby="rescate-title" data-hu="HU-021">
+            <h2 id="rescate-title"><span class="material-symbols-outlined" aria-hidden="true">contact_emergency</span>Contacto de Rescate</h2>
+            <p class="muted">Persona a la que avisaremos si nadie responde una alerta crítica.</p>
+            <ul class="item-list" id="lista-rescate">
+              <li class="item-row">
+                <div class="item-row__top"><strong>Carlos Quispe (tú)</strong><span class="badge badge--seguro">Vinculado</span></div>
+                <p class="mb-0">987 654 321 · Hijo</p>
+              </li>
+            </ul>
+            <form id="form-rescate" class="rescate-form" novalidate>
+              <div class="field">
+                <label for="rescate-nombre">Nombre completo</label>
+                <input class="input" id="rescate-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="rescate-nombre-error">
+                <p class="field__error" id="rescate-nombre-error"></p>
+              </div>
+              <div class="field">
+                <label for="rescate-telefono">Celular</label>
+                <input class="input" id="rescate-telefono" name="telefono" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel-national" aria-describedby="rescate-telefono-ayuda rescate-telefono-error">
+                <p class="field__hint" id="rescate-telefono-ayuda">Número peruano: 9 dígitos que empiezan con 9.</p>
+                <p class="field__error" id="rescate-telefono-error"></p>
+              </div>
+              <div class="field">
+                <label for="rescate-relacion">Relación con Erna</label>
+                <select class="select" id="rescate-relacion" name="relacion" aria-describedby="rescate-relacion-error">
+                  <option value="">Elige una opción</option>
+                  <option>Hija o hijo</option>
+                  <option>Nieta o nieto</option>
+                  <option>Hermana o hermano</option>
+                  <option>Vecina o vecino</option>
+                  <option>Cuidadora o cuidador</option>
+                </select>
+                <p class="field__error" id="rescate-relacion-error"></p>
+              </div>
+              <button type="submit" class="btn btn--primary btn--block">
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span><span>Vincular contacto de rescate</span>
+              </button>
+              <p class="status-msg" id="rescate-status" role="status"></p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer site-footer--slim">
+    <div class="container">
+      <p>© 2026 Clarify Innovation Labs · ChequeaConmigo · Proyecto académico UPC 1ASI0784 – HCI for UX Design.</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

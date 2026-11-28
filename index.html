@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChequeaConmigo · Protege a tus adultos mayores de estafas</title>
+  <meta name="description" content="ChequeaConmigo ayuda a los adultos mayores a verificar mensajes, llamadas y cadenas sospechosas con un veredicto semáforo, consultas por voz y el respaldo de su familiar de confianza.">
+  <meta name="theme-color" content="#0F2A4A">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0..1,0&amp;display=block">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="landing">
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <!-- ===================== HEADER Y ACCESOS CLAVE ===================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio">
+        <img src="assets/icons/logo-chequeaconmigo.svg" alt="" width="44" height="44">
+        <span>
+          <span class="brand__name">ChequeaConmigo</span>
+          <span class="brand__tag">Tu escudo contra estafas</span>
+        </span>
+      </a>
+
+      <button type="button" class="btn btn--secondary btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu-principal">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        <span id="btn-menu-texto">Menú</span>
+      </button>
+
+      <div class="header-menu" id="menu-principal">
+        <div class="header-actions">
+          <button type="button" class="btn btn--primary" data-abrir-dialogo="dlg-store">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            <span>Descarga nuestra App</span>
+          <!--
+          </button>
+          <a class="btn btn--soft" href="#app-movil">
+            <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+            <span>Probar App Móvil (Adulto Mayor)</span>
+          </a>
+          -->
+          <button type="button" class="btn btn--secondary" data-abrir-dialogo="dlg-login" data-rol="">
+            <span class="material-symbols-outlined" aria-hidden="true">login</span>
+            <span>Iniciar sesión</span>
+          </button>
+        </div>
+        <nav class="main-nav" aria-label="Navegación principal">
+          <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#app-movil">App móvil</a></li>
+            <li><a href="#segmentos">Segmentos</a></li>
+            <li><a href="#aprender">Aprender</a></li>
+            <li><a href="#consultas">Consultas</a></li>
+            <li><a href="#alertas">Alertas comunitarias</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===================== 1. INICIO ===================== -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+            <span>Clarify Innovation Labs</span>
+          </p>
+          <h1 id="hero-title">Protege a tus adultos mayores de estafas y cadenas falsas</h1>
+          <p class="hero__lead">ChequeaConmigo revisa por ellos los mensajes, llamadas y cadenas sospechosas. Solo tienen que tocar el micrófono y contar su duda: reciben una respuesta clara, en voz alta y sin palabras difíciles.</p>
+          <div class="btn-group">
+            <a class="btn btn--primary btn--lg" href="#app-movil">
+              <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+              <span>App móvil</span>
+            </a>
+          </div>
+          <ul class="hero-points">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Gratis para toda la familia</li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Consultas por voz</li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Nunca lee tus chats</li>
+          </ul>
+        </div>
+        <div class="hero-media">
+          <img src="assets/images/hero-app-mockup.webp" width="414" height="824" alt="App ChequeaConmigo en un celular mostrando un veredicto en rojo: “Cuidado: es una estafa”, con botones para escuchar la explicación y borrar y bloquear al remitente.">
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. CÓMO FUNCIONA ===================== -->
+    <section class="section section--alt" id="como-funciona" aria-labelledby="como-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Propuesta de valor</p>
+          <h2 id="como-title">¿Cómo funciona ChequeaConmigo?</h2>
+          <p>Tres pasos sencillos, pensados para personas de 60 años a más.</p>
+        </div>
+        <ol class="grid-3 steps">
+          <li class="card step-card">
+            <span class="step-card__num" aria-hidden="true">1</span>
+            <span class="step-card__icon"><span class="material-symbols-outlined" aria-hidden="true">mic</span></span>
+            <h3><span class="sr-only">Paso 1: </span>Cuenta tu duda</h3>
+            <p>Envía una nota de voz, adjunta el mensaje o la captura que te llegó, o activa el análisis automático de las notificaciones de números que no tienes agregados.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-card__num" aria-hidden="true">2</span>
+            <span class="step-card__icon"><span class="material-symbols-outlined" aria-hidden="true">traffic</span></span>
+            <h3><span class="sr-only">Paso 2: </span>Recibe un veredicto semáforo</h3>
+            <p>Elige respuesta inmediata con IA, consulta a tu familiar de confianza o a un moderador. Recibes un semáforo con explicación en audio:</p>
+            <ul class="badge-list">
+              <li><span class="badge badge--seguro"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Seguro</span></li>
+              <li><span class="badge badge--dudoso"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Dudoso</span></li>
+              <li><span class="badge badge--peligro"><span class="material-symbols-outlined" aria-hidden="true">dangerous</span>Peligro</span></li>
+            </ul>
+          </li>
+          <li class="card step-card">
+            <span class="step-card__num" aria-hidden="true">3</span>
+            <span class="step-card__icon"><span class="material-symbols-outlined" aria-hidden="true">family_restroom</span></span>
+            <h3><span class="sr-only">Paso 3: </span>Tu familia te respalda</h3>
+            <p>Si hay un riesgo financiero grave, tu familiar de confianza recibe una alerta para ayudarte, <strong>sin leer tus chats privados</strong>.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== 3. APP MÓVIL ===================== -->
+    <section class="section" id="app-movil" aria-labelledby="app-title">
+      <div class="container app-showcase">
+        <div>
+          <h2 id="app-title">App móvil para el adulto mayor</h2>
+          <ul class="feature-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">login</span><span><strong>Inicio de sesión y permisos:</strong> solo contactos y notificaciones.</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">mic</span><span><strong>Micrófono protagonista:</strong> “Toca el micrófono y cuenta tu duda”.</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span><span><strong>IA, familiar de confianza o moderador:</strong> respuesta inmediata o revisión de una persona.</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">traffic</span><span><strong>Resultado semáforo con audio</strong> y botón para borrar y bloquear al remitente.</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">tune</span><span><strong>Reportes, Aprender y Configuraciones:</strong> historial de consultas y de notificaciones, letra grande, modo oscuro y solo voz.</span></li>
+          </ul>
+          <div class="btn-group">
+            <button type="button" class="btn btn--primary" data-abrir-dialogo="dlg-store">
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>
+              <span>Descargar nuestra app</span>
+            </button>
+          </div>
+          <p class="field__hint showcase-hint">También puedes usarla solo con el teclado: Tab para moverte, Enter o Espacio para elegir.</p>
+        </div>
+        <div>
+          <div class="phone-frame">
+            <iframe src="pages/app-adulto-mayor.html" title="App ChequeaConmigo para el adulto mayor" width="390" height="800" loading="lazy"></iframe>
+          </div>
+          <p class="phone-caption">Prototipo de diseño móvil</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. SEGMENTOS ===================== -->
+    <section class="section section--alt" id="segmentos" aria-labelledby="seg-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Para quién es</p>
+          <h2 id="seg-title">Pensado para toda la familia</h2>
+          <p>Cada persona usa ChequeaConmigo a su manera, con la información justa y respetando la privacidad.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card segment-card">
+            <span class="material-symbols-outlined segment-card__icon" aria-hidden="true">elderly</span>
+            <h3>Adultos Mayores (60+)</h3>
+            <ul>
+              <li>Autonomía para decidir con seguridad.</li>
+              <li>Consultas por voz, sin necesidad de escribir.</li>
+              <li>Alertas de números que no tienes agregados.</li>
+              <li>Respuestas sin tecnicismos y letra grande.</li>
+            </ul>
+            <a class="btn btn--primary btn--block" href="#app-movil">
+              <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+              <span>Ver la app móvil</span>
+            </a>
+          </article>
+          <article class="card segment-card segment-card--familia">
+            <span class="material-symbols-outlined segment-card__icon" aria-hidden="true">family_restroom</span>
+            <h3>Familiares y Cuidadores</h3>
+            <ul>
+              <li>Tranquilidad las 24 horas, los 7 días.</li>
+              <li>Alertas solo ante fraude financiero grave.</li>
+              <li>Respeto total a la privacidad: nunca ves sus chats.</li>
+              <li>Validas un bloqueo con un solo toque.</li>
+            </ul>
+            <button type="button" class="btn btn--secondary btn--block" data-abrir-dialogo="dlg-login" data-rol="familiar">
+              <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span>
+              <span>Ingresar como familiar de confianza</span>
+            </button>
+          </article>
+          <article class="card segment-card segment-card--moderador">
+            <span class="material-symbols-outlined segment-card__icon" aria-hidden="true">volunteer_activism</span>
+            <h3>Moderadores Comunitarios Voluntarios</h3>
+            <ul>
+              <li>Micro-tareas flexibles de 5 a 15 minutos.</li>
+              <li>Herramientas contra videos falsos y búsqueda inversa.</li>
+              <li>Apoyo con fuentes oficiales: Minsa, Digemid y Gob.pe.</li>
+              <li>Tus veredictos protegen a miles de familias.</li>
+            </ul>
+            <button type="button" class="btn btn--secondary btn--block" data-abrir-dialogo="dlg-login" data-rol="moderador">
+              <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>
+              <span>Ingresar como Moderador</span>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. APRENDER ===================== -->
+    <section class="section" id="aprender" aria-labelledby="aprender-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Aprender</p>
+          <h2 id="aprender-title">Aprende a reconocer las estafas de hoy</h2>
+          <p>Los mismos casos de la guía de la app. Escúchalos o léelos en 2 minutos y luego comprueba lo que aprendiste.</p>
+        </div>
+        <div id="aprender-temas" data-encuesta-temas>
+          <ul class="grid-2 learn-list learn-list--web">
+            <li>
+              <article class="card learn-card">
+                <h3>El falso bono del Estado</h3>
+                <div class="learn-card__meta">
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+                </div>
+                <p>Te dicen que ganaste un bono y te piden tu clave para cobrarlo.</p>
+                <div class="learn-card__detail" id="web-leccion-bono" hidden>
+                  <ul>
+                    <li>El Estado nunca te pide claves ni pagos.</li>
+                    <li>Los bonos solo se consultan en gob.pe con tu DNI.</li>
+                    <li>Si te llega un enlace raro, no lo abras: bórralo.</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn--secondary" data-leccion aria-expanded="false" aria-controls="web-leccion-bono">
+                  <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+                </button>
+              </article>
+            </li>
+            <li>
+              <article class="card learn-card">
+                <h3>La estafa del paquete de S/ 2</h3>
+                <div class="learn-card__meta">
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+                </div>
+                <p>Un SMS dice que tu paquete está retenido y que debes pagar S/ 2.</p>
+                <div class="learn-card__detail" id="web-leccion-paquete" hidden>
+                  <ul>
+                    <li>Las empresas de envío no cobran por mensaje.</li>
+                    <li>Pagar “solo S/ 2” entrega los datos de tu tarjeta.</li>
+                    <li>Si esperas un envío, llama tú a la tienda.</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn--secondary" data-leccion aria-expanded="false" aria-controls="web-leccion-paquete">
+                  <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+                </button>
+              </article>
+            </li>
+            <li>
+              <article class="card learn-card">
+                <h3>El familiar en apuros por WhatsApp</h3>
+                <div class="learn-card__meta">
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+                </div>
+                <p>Alguien dice ser tu nieto o hijo, escribe desde un número nuevo y pide dinero urgente.</p>
+                <div class="learn-card__detail" id="web-leccion-familiar" hidden>
+                  <ul>
+                    <li>Llama al número de siempre de tu familiar.</li>
+                    <li>Haz una pregunta que solo él o ella sepa.</li>
+                    <li>Nunca deposites dinero por presión.</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn--secondary" data-leccion aria-expanded="false" aria-controls="web-leccion-familiar">
+                  <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+                </button>
+              </article>
+            </li>
+            <li>
+              <article class="card learn-card">
+                <h3>Llamadas y mensajes falsos del banco</h3>
+                <div class="learn-card__meta">
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>2 min</span>
+                  <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span>Con audio</span>
+                </div>
+                <p>Te llaman o escriben “del banco” por un supuesto movimiento raro y te piden tu clave o un código.</p>
+                <div class="learn-card__detail" id="web-leccion-banco" hidden>
+                  <ul>
+                    <li>El banco nunca pide claves ni códigos por teléfono o mensaje.</li>
+                    <li>Cuelga y llama tú al número de tu tarjeta.</li>
+                    <li>No instales aplicaciones que te indiquen.</li>
+                  </ul>
+                </div>
+                <button type="button" class="btn btn--secondary" data-leccion aria-expanded="false" aria-controls="web-leccion-banco">
+                  <span class="material-symbols-outlined" aria-hidden="true">headphones</span><span>Escuchar o leer</span>
+                </button>
+              </article>
+            </li>
+          </ul>
+          <p class="sr-only" id="aprender-web-status" role="status"></p>
+
+          <article class="card quiz-cta quiz-cta--web" aria-labelledby="quiz-cta-web-title">
+            <span class="quiz-cta__icon" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">quiz</span></span>
+            <div>
+              <h3 id="quiz-cta-web-title">Encuesta: ¿qué aprendiste?</h3>
+              <p class="mb-0">Responde 4 preguntas cortas y comprueba si ya sabes reconocer una estafa.</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--lg" data-encuesta-abrir aria-controls="aprender-encuesta">
+              <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span><span>Comenzar encuesta</span>
+            </button>
+          </article>
+        </div>
+
+        <div class="quiz-vista" id="aprender-encuesta" data-encuesta-vista hidden>
+          <div class="quiz-vista__bar">
+            <button type="button" class="btn btn--ghost" data-encuesta-volver>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Volver a los temas de Aprender</span>
+            </button>
+          </div>
+          <form class="card quiz" id="quiz-web" data-cuestionario novalidate aria-labelledby="quiz-web-title">
+            <h3 id="quiz-web-title" tabindex="-1">Encuesta: ¿qué aprendiste?</h3>
+            <p class="muted">Responde 4 preguntas cortas y comprueba si ya sabes reconocer una estafa.</p>
+            <fieldset class="quiz-q" data-correcta="b" data-explicacion="El Estado nunca pide claves. Los bonos solo se consultan en gob.pe." aria-describedby="qw1-fb">
+              <legend>1. Te llega un mensaje: “Ganaste un bono del Estado, ingresa tu clave para cobrarlo”. ¿Qué haces?</legend>
+              <div class="quiz-options">
+                <label class="option-card"><input type="radio" name="qw1" value="a"><span>Ingreso mi clave rápido para no perder el bono.</span></label>
+                <label class="option-card"><input type="radio" name="qw1" value="b"><span>No respondo y lo confirmo en gob.pe o con mi familiar.</span></label>
+                <label class="option-card"><input type="radio" name="qw1" value="c"><span>Lo reenvío a mis amigos para que también cobren.</span></label>
+              </div>
+              <p class="quiz-feedback" id="qw1-fb"></p>
+            </fieldset>
+            <fieldset class="quiz-q" data-correcta="b" data-explicacion="Las empresas de envío no cobran por mensaje: pagar S/ 2 entrega los datos de tu tarjeta." aria-describedby="qw2-fb">
+              <legend>2. Un SMS dice que tu paquete está retenido y que debes pagar S/ 2. ¿Es seguro pagar?</legend>
+              <div class="quiz-options">
+                <label class="option-card"><input type="radio" name="qw2" value="a"><span>Sí, es poco dinero.</span></label>
+                <label class="option-card"><input type="radio" name="qw2" value="b"><span>No, es una trampa para robar los datos de mi tarjeta.</span></label>
+                <label class="option-card"><input type="radio" name="qw2" value="c"><span>Sí, si el mensaje tiene el logo de la empresa.</span></label>
+              </div>
+              <p class="quiz-feedback" id="qw2-fb"></p>
+            </fieldset>
+            <fieldset class="quiz-q" data-correcta="a" data-explicacion="Llama siempre al número que ya conoces antes de enviar dinero." aria-describedby="qw3-fb">
+              <legend>3. Alguien escribe desde un número nuevo, dice ser tu nieto y pide dinero urgente. ¿Qué haces primero?</legend>
+              <div class="quiz-options">
+                <label class="option-card"><input type="radio" name="qw3" value="a"><span>Llamo a mi nieto a su número de siempre.</span></label>
+                <label class="option-card"><input type="radio" name="qw3" value="b"><span>Le deposito para ayudarlo rápido.</span></label>
+                <label class="option-card"><input type="radio" name="qw3" value="c"><span>Le pido que me mande una foto.</span></label>
+              </div>
+              <p class="quiz-feedback" id="qw3-fb"></p>
+            </fieldset>
+            <fieldset class="quiz-q" data-correcta="c" data-explicacion="El banco nunca pide códigos ni claves. Cuelga y llama tú al número de tu tarjeta." aria-describedby="qw4-fb">
+              <legend>4. Te llaman “del banco” y te piden el código que te llegó por mensaje. ¿Qué haces?</legend>
+              <div class="quiz-options">
+                <label class="option-card"><input type="radio" name="qw4" value="a"><span>Se lo doy, porque es el banco.</span></label>
+                <label class="option-card"><input type="radio" name="qw4" value="b"><span>Le doy solo la mitad del código.</span></label>
+                <label class="option-card"><input type="radio" name="qw4" value="c"><span>Cuelgo y llamo yo al número de mi tarjeta.</span></label>
+              </div>
+              <p class="quiz-feedback" id="qw4-fb"></p>
+            </fieldset>
+            <div class="btn-group">
+              <button type="submit" class="btn btn--primary">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span><span>Comprobar respuestas</span>
+              </button>
+              <button type="button" class="btn btn--secondary" data-reiniciar hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span><span>Intentar de nuevo</span>
+              </button>
+            </div>
+            <p class="status-msg quiz-resultado" role="status" data-resultado></p>
+            <button type="button" class="btn btn--secondary btn--lg quiz-volver" data-encuesta-volver>
+              <span class="material-symbols-outlined" aria-hidden="true">school</span><span>Volver a los temas de Aprender</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. CONSULTAS (BOT DE IA) ===================== -->
+    <section class="section section--alt" id="consultas" aria-labelledby="consultas-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow"><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span><span>Bot de IA</span></p>
+          <h2 id="consultas-title">Consultas</h2>
+          <p>En la web, tus consultas las atiende nuestro Bot de IA al instante. Pega el mensaje sospechoso, díctalo por voz o prueba con un ejemplo de las estafas que circulan en el Perú.</p>
+        </div>
+        <div class="sim-grid">
+          <form class="card" id="form-verificador" novalidate data-hu="HU-017 HU-018 HU-019">
+            <h3>Tu consulta</h3>
+            <p class="field-label" id="ejemplos-label">Prueba con un ejemplo:</p>
+            <div class="chip-row" role="group" aria-labelledby="ejemplos-label">
+              <button type="button" class="chip" data-ejemplo="bono">
+                <span class="material-symbols-outlined" aria-hidden="true">redeem</span>
+                <span>Falso Bono del Estado</span>
+              </button>
+              <button type="button" class="chip" data-ejemplo="paquete">
+                <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+                <span>Estafa de Paquetería S/ 2</span>
+              </button>
+              <button type="button" class="chip" data-ejemplo="gob">
+                <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+                <span>Comunicado Oficial Gob.pe</span>
+              </button>
+            </div>
+            <div class="voice-row">
+              <button type="button" class="mic-web" id="btn-voz-sim" aria-pressed="false" aria-describedby="voz-sim-hint" data-hu="HU-001">
+                <span class="mic-web__circle"><span class="material-symbols-outlined" aria-hidden="true">mic</span></span>
+                <span class="mic-web__label">Consultar por voz</span>
+              </button>
+              <p class="field__hint" id="voz-sim-hint">Toca el micrófono y cuenta el mensaje que recibiste.</p>
+            </div>
+            <div class="field">
+              <label for="verif-texto">Escribe o pega el mensaje que recibiste</label>
+              <textarea class="textarea" id="verif-texto" name="mensaje" rows="5" aria-describedby="verif-ayuda verif-error" placeholder="Ejemplo: ¡Felicidades! Ganaste un bono…"></textarea>
+              <p class="field__hint" id="verif-ayuda">No escribas aquí tus claves ni números de tarjeta.</p>
+              <p class="field__error" id="verif-error"></p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg btn--block">
+              <span class="material-symbols-outlined" aria-hidden="true">send</span>
+              <span>Consultar al Bot de IA</span>
+            </button>
+            <p class="status-msg" id="verif-status" role="status"></p>
+          </form>
+          <div class="result-panel" data-hu="HU-005 HU-006 HU-007">
+            <h3 id="resultado-title">Respuesta del Bot de IA</h3>
+            <div id="verif-resultado">
+              <div class="result-placeholder">
+                <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
+                <p class="mb-0">Aquí aparecerá la respuesta del Bot de IA: un veredicto semáforo con su explicación y audio.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 7. ALERTAS COMUNITARIAS (REPOSITORIO PÚBLICO) ===================== -->
+    <section class="section" id="alertas" aria-labelledby="alertas-title" data-hu="HU-045">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Repositorio comunitario</p>
+          <h2 id="alertas-title">Alertas comunitarias</h2>
+          <p>Registro público de las alertas reportadas y verificadas por nuestros moderadores. Revísalas y compártelas con tu familia.</p>
+        </div>
+        <ul class="stats-row">
+          <li class="stat"><span class="stat__num" data-contador="12480">12 480</span><span class="stat__label">familias protegidas este mes</span></li>
+          <li class="stat"><span class="stat__num" data-contador="342">342</span><span class="stat__label">alertas verificadas</span></li>
+          <li class="stat"><span class="stat__num">menos de 2 min</span><span class="stat__label">respuesta promedio con IA</span></li>
+        </ul>
+        <div class="pill-group" role="group" aria-label="Filtrar alertas por tipo">
+          <button type="button" class="pill" aria-pressed="true" data-filtro-alertas="todas">Todas</button>
+          <button type="button" class="pill" aria-pressed="false" data-filtro-alertas="estafa">Estafas</button>
+          <button type="button" class="pill" aria-pressed="false" data-filtro-alertas="bulo">Bulos y cadenas</button>
+        </div>
+        <ul class="alert-list" id="lista-alertas">
+          <li data-tipo="bulo">
+            <article class="card alert-card">
+              <div class="alert-card__top">
+                <span class="badge badge--peligro"><span class="material-symbols-outlined" aria-hidden="true">dangerous</span>FALSO</span>
+                <span class="badge badge--neutral">Bulo / cadena</span>
+              </div>
+              <h3>Falso corte de agua en todo Lima por 48 horas</h3>
+              <p>Una cadena de WhatsApp anuncia un corte total de agua y pide reenviarla. Sedapal no emitió ese comunicado.</p>
+              <div class="alert-card__meta">
+                <span class="alert-card__seal"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified</span>Verificado por moderadores</span>
+                <span><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><time datetime="2026-11-26">26 de noviembre de 2026</time></span>
+                <span><span class="material-symbols-outlined" aria-hidden="true">groups</span><span><strong data-familias>3 214</strong> familias protegidas</span></span>
+              </div>
+              <div class="alert-card__detail" id="alerta-1-detalle" hidden>
+                <p><strong>Qué hacer:</strong> no reenvíes la cadena. Revisa solo los avisos oficiales de Sedapal o de gob.pe.</p>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn--secondary btn--sm" aria-expanded="false" aria-controls="alerta-1-detalle" data-expandir>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span><span>Ver explicación</span>
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" data-util>
+                  <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span><span>Me sirvió</span>
+                </button>
+              </div>
+            </article>
+          </li>
+          <li data-tipo="estafa">
+            <article class="card alert-card">
+              <div class="alert-card__top">
+                <span class="badge badge--peligro"><span class="material-symbols-outlined" aria-hidden="true">dangerous</span>ESTAFA</span>
+                <span class="badge badge--neutral">Mensaje con enlace</span>
+              </div>
+              <h3>Bono Familiar de S/ 760 que no existe</h3>
+              <p>Mensajes con un enlace que imita a gob.pe piden la clave de tu tarjeta para “cobrar” un bono. Es una estafa.</p>
+              <div class="alert-card__meta">
+                <span class="alert-card__seal"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified</span>Verificado por moderadores</span>
+                <span><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><time datetime="2026-11-24">24 de noviembre de 2026</time></span>
+                <span><span class="material-symbols-outlined" aria-hidden="true">groups</span><span><strong data-familias>5 870</strong> familias protegidas</span></span>
+              </div>
+              <div class="alert-card__detail" id="alerta-2-detalle" hidden>
+                <p><strong>Qué hacer:</strong> el Estado nunca pide claves ni pagos para entregar un bono. Consulta los bonos solo en gob.pe.</p>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn--secondary btn--sm" aria-expanded="false" aria-controls="alerta-2-detalle" data-expandir>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span><span>Ver explicación</span>
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" data-util>
+                  <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span><span>Me sirvió</span>
+                </button>
+              </div>
+            </article>
+          </li>
+          <li data-tipo="estafa">
+            <article class="card alert-card">
+              <div class="alert-card__top">
+                <span class="badge badge--peligro"><span class="material-symbols-outlined" aria-hidden="true">dangerous</span>ESTAFA</span>
+                <span class="badge badge--neutral">SMS</span>
+              </div>
+              <h3>Paquete retenido: “paga S/ 2 de aduana”</h3>
+              <p>Un SMS que se hace pasar por Serpost pide pagar S/ 2 con tarjeta en una página falsa para robar tus datos.</p>
+              <div class="alert-card__meta">
+                <span class="alert-card__seal"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified</span>Verificado por moderadores</span>
+                <span><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><time datetime="2026-11-21">21 de noviembre de 2026</time></span>
+                <span><span class="material-symbols-outlined" aria-hidden="true">groups</span><span><strong data-familias>4 102</strong> familias protegidas</span></span>
+              </div>
+              <div class="alert-card__detail" id="alerta-3-detalle" hidden>
+                <p><strong>Qué hacer:</strong> Serpost no cobra por mensaje. Si esperas un envío, consúltalo en su página oficial escribiendo tú mismo la dirección.</p>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn--secondary btn--sm" aria-expanded="false" aria-controls="alerta-3-detalle" data-expandir>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span><span>Ver explicación</span>
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" data-util>
+                  <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span><span>Me sirvió</span>
+                </button>
+              </div>
+            </article>
+          </li>
+        </ul>
+        <p class="status-msg" id="alertas-status" role="status"></p>
+      </div>
+    </section>
+
+    <!-- ===================== DESCARGA Y PREGUNTAS FRECUENTES ===================== -->
+    <section class="section section--alt" id="descarga" aria-labelledby="descarga-title">
+      <div class="container">
+        <div class="download-banner">
+          <img src="assets/images/ilustracion-adulta-mayor.png" alt="" width="160" height="160">
+          <div>
+            <h2 id="descarga-title">Descarga nuestra App</h2>
+            <p>Gratis para Android. Instálala en el celular de tu mamá, papá o abuelos en menos de 2 minutos.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn--on-dark btn--lg" data-abrir-dialogo="dlg-store">
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>
+              <span>Descarga nuestra App</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="faq" id="faq">
+          <h2>Preguntas frecuentes</h2>
+          <ul class="faq-list">
+            <li class="faq-item">
+              <h3>
+                <button type="button" class="faq-question" id="faq-1-btn" aria-expanded="false" aria-controls="faq-1">
+                  <span>¿Qué permisos pide la app?</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </button>
+              </h3>
+              <div class="faq-answer" id="faq-1" role="region" aria-labelledby="faq-1-btn" hidden>
+                <p>Solo dos permisos: acceso a tus <strong>contactos</strong> (para reconocer números que no tienes agregados) y a las <strong>notificaciones</strong> (para analizarlas y avisarte al instante si llega un mensaje peligroso). <strong>Nunca pide cámara ni ubicación (GPS).</strong> El micrófono solo se activa cuando tú tocas el botón para hablar.</p>
+              </div>
+            </li>
+            <li class="faq-item">
+              <h3>
+                <button type="button" class="faq-question" id="faq-2-btn" aria-expanded="false" aria-controls="faq-2">
+                  <span>¿Mi familiar podrá leer mis conversaciones?</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </button>
+              </h3>
+              <div class="faq-answer" id="faq-2" role="region" aria-labelledby="faq-2-btn" hidden>
+                <p>No. Tu familiar de confianza solo recibe una ficha cuando una notificación no es segura, por ejemplo, cuando te piden dinero o tu clave. Nunca ve tus chats privados.</p>
+              </div>
+            </li>
+            <li class="faq-item">
+              <h3>
+                <button type="button" class="faq-question" id="faq-3-btn" aria-expanded="false" aria-controls="faq-3">
+                  <span>¿Qué pasa si la IA se equivoca?</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </button>
+              </h3>
+              <div class="faq-answer" id="faq-3" role="region" aria-labelledby="faq-3-btn" hidden>
+                <p>La IA puede equivocarse. Por eso siempre te mostramos por qué llegó a su conclusión y, en la app, puedes enviar tu consulta a tu familiar de confianza o a un moderador voluntario con un toque.</p>
+              </div>
+            </li>
+            <li class="faq-item">
+              <h3>
+                <button type="button" class="faq-question" id="faq-4-btn" aria-expanded="false" aria-controls="faq-4">
+                  <span>¿Cuánto cuesta?</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </button>
+              </h3>
+              <div class="faq-answer" id="faq-4" role="region" aria-labelledby="faq-4-btn" hidden>
+                <p>Nada. ChequeaConmigo es gratuita para los adultos mayores y sus familias.</p>
+              </div>
+            </li>
+            <li class="faq-item">
+              <h3>
+                <button type="button" class="faq-question" id="faq-5-btn" aria-expanded="false" aria-controls="faq-5">
+                  <span>¿Necesito saber escribir en el celular?</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </button>
+              </h3>
+              <div class="faq-answer" id="faq-5" role="region" aria-labelledby="faq-5-btn" hidden>
+                <p>No. Puedes hacer todas tus consultas por voz y escuchar las respuestas en voz alta. También puedes agrandar la letra y activar el modo oscuro.</p>
+              </div>
+            </li>
+            <li class="faq-item">
+              <h3>
+                <button type="button" class="faq-question" id="faq-6-btn" aria-expanded="false" aria-controls="faq-6">
+                  <span>¿Cómo me convierto en moderador voluntario?</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </button>
+              </h3>
+              <div class="faq-answer" id="faq-6" role="region" aria-labelledby="faq-6-btn" hidden>
+                <p>En la sección Segmentos, elige “Ingresar como Moderador”. Eliges micro-tareas de 5, 10 o 15 minutos cuando tengas tiempo.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand"><img src="assets/icons/logo-chequeaconmigo-blanco.svg" alt="" width="40" height="40">ChequeaConmigo</p>
+          <p>Una solución de <strong>Clarify Innovation Labs</strong> para que los adultos mayores del Perú verifiquen antes de confiar.</p>
+          <p>Lima, Perú.</p>
+        </div>
+        <div>
+          <h2>Enlaces rápidos</h2>
+          <ul>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#app-movil">App móvil</a></li>
+            <li><a href="#aprender">Aprender</a></li>
+            <li><a href="#consultas">Consultas</a></li>
+            <li><a href="#alertas">Alertas comunitarias</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Compromiso de privacidad</h2>
+          <ul>
+            <li>Solo permisos de contactos y notificaciones.</li>
+            <li>Nunca cámara ni ubicación (GPS).</li>
+            <li>Tu familia no lee tus chats.</li>
+            <li>Tus datos no se venden.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Accesibilidad</h2>
+          <ul>
+            <li>Texto con contraste AAA (7:1 o más).</li>
+            <li>Botones de 48 px o más.</li>
+            <li>Navegación completa con teclado.</li>
+            <li>Lectura en voz alta y letra grande.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Clarify Innovation Labs · ChequeaConmigo.</p>
+        <p>Proyecto académico del curso 1ASI0784 – HCI for UX Design (NRC 15338) · Universidad Peruana de Ciencias Aplicadas · Ciclo 2026-20.</p>
+        <p>Equipo: Juan Jhosue Suasaca Yactayo (líder del proyecto), [Integrante 2], [Integrante 3], [Integrante 4].</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== LOGIN UNIFICADO ===================== -->
+  <dialog class="dialog" id="dlg-login" aria-labelledby="login-title">
+    <div class="dialog__header">
+      <h2 id="login-title">Iniciar sesión</h2>
+      <button type="button" class="btn btn--ghost" data-cerrar-dialogo>
+        <span class="material-symbols-outlined" aria-hidden="true">close</span><span>Cerrar</span>
+      </button>
+    </div>
+    <div class="dialog__body">
+      <p class="dialog__note">Acceso para el <strong>Familiar de confianza</strong> y el <strong>Moderador</strong>. El adulto mayor ingresa desde la app móvil.</p>
+      <form id="form-login" novalidate>
+        <fieldset aria-describedby="login-rol-error">
+          <legend>¿Cómo quieres ingresar?</legend>
+          <div class="option-cards">
+            <label class="option-card">
+              <input type="radio" name="rol" value="familiar" id="rol-familiar">
+              <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span>
+              <span>Ingresar como familiar de confianza</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="rol" value="moderador" id="rol-moderador">
+              <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>
+              <span>Ingresar como Moderador</span>
+            </label>
+          </div>
+          <p class="field__error" id="login-rol-error"></p>
+        </fieldset>
+        <div class="field">
+          <label for="login-usuario">Correo electrónico o celular</label>
+          <input class="input" id="login-usuario" name="usuario" type="text" autocomplete="username" aria-describedby="login-usuario-ayuda login-usuario-error" required>
+          <p class="field__hint" id="login-usuario-ayuda">Ejemplo: nombre@correo.com o 987654321</p>
+          <p class="field__error" id="login-usuario-error"></p>
+        </div>
+        <div class="field">
+          <label for="login-clave">Contraseña</label>
+          <div class="input-row">
+            <input class="input" id="login-clave" name="clave" type="password" autocomplete="current-password" minlength="6" aria-describedby="login-clave-ayuda login-clave-error" required>
+            <button type="button" class="btn btn--secondary" id="btn-ver-clave" aria-pressed="false" aria-controls="login-clave">
+              <span class="material-symbols-outlined" aria-hidden="true">visibility</span><span>Mostrar</span>
+            </button>
+          </div>
+          <p class="field__hint" id="login-clave-ayuda">Mínimo 6 caracteres.</p>
+          <p class="field__error" id="login-clave-error"></p>
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg btn--block">
+          <span class="material-symbols-outlined" aria-hidden="true">login</span><span>Ingresar</span>
+        </button>
+        <p class="status-msg" id="login-status" role="status"></p>
+      </form>
+      <div class="demo-box">
+        <h3>Accesos directos de demostración</h3>
+        <p class="field__hint">Es una simulación: no se envía ningún dato a un servidor.</p>
+        <div class="btn-group">
+          <button type="button" class="btn btn--secondary" data-demo="familiar">
+            <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span><span>Demo familiar de confianza</span>
+          </button>
+          <button type="button" class="btn btn--secondary" data-demo="moderador">
+            <span class="material-symbols-outlined" aria-hidden="true">shield_person</span><span>Demo Moderador</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================== DESCARGA: FICHA DE TIENDA ===================== -->
+  <dialog class="dialog dialog--wide" id="dlg-store" aria-labelledby="store-title">
+    <div class="dialog__header">
+      <h2 id="store-title">Google Play · Ficha de la app</h2>
+      <button type="button" class="btn btn--ghost" data-cerrar-dialogo>
+        <span class="material-symbols-outlined" aria-hidden="true">close</span><span>Cerrar</span>
+      </button>
+    </div>
+    <div class="dialog__body">
+      <div class="store-head">
+        <div class="store-icon"><img src="assets/icons/logo-chequeaconmigo.svg" alt="" width="72" height="72"></div>
+        <div>
+          <h3>ChequeaConmigo: tu escudo contra estafas</h3>
+          <p class="store-dev">Clarify Innovation Labs</p>
+          <p class="muted mb-0">Sin anuncios · Consultas por voz</p>
+        </div>
+      </div>
+      <dl class="store-stats">
+        <div><dt>Calificación</dt><dd>4,8 <span aria-hidden="true">★</span><span class="sr-only"> de 5 estrellas</span></dd></div>
+        <div><dt>Descargas</dt><dd>10 mil+</dd></div>
+        <div><dt>Clasificación</dt><dd>Apto para todos</dd></div>
+      </dl>
+      <p class="field-label">Capturas de pantalla</p>
+      <ul class="store-shots">
+        <li><img src="assets/images/store-captura-1.webp" width="390" height="800" alt="Pantalla de inicio con el gran botón de micrófono."></li>
+        <li><img src="assets/images/store-captura-2.webp" width="390" height="800" alt="Resultado semáforo en rojo: Cuidado, es una estafa."></li>
+        <li><img src="assets/images/store-captura-3.webp" width="390" height="800" alt="Reportes: historial de consultas con los colores del semáforo."></li>
+      </ul>
+      <p>Verifica mensajes, llamadas y cadenas antes de confiar. Pensada para adultos mayores: botones grandes, consultas por voz y respuestas en voz alta. Solo pide permisos de contactos y notificaciones.</p>
+      <div class="install-area">
+        <button type="button" class="btn btn--primary btn--lg btn--block" id="btn-instalar">
+          <span class="material-symbols-outlined" aria-hidden="true">install_mobile</span><span id="btn-instalar-texto">Instalar gratis</span>
+        </button>
+        <div id="install-progreso" hidden>
+          <p class="install-progress-label" id="install-label">Descargando… 0 %</p>
+          <div class="progress" id="install-barra" role="progressbar" aria-labelledby="install-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress__bar" id="install-relleno"></div>
+          </div>
+        </div>
+        <p class="status-msg" id="store-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
