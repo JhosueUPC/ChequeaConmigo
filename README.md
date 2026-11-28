@@ -9,9 +9,11 @@
 | Integrante | Rol |
 |---|---|
 | Juan Jhosue Suasaca Yactayo | Líder del proyecto · 5.5 GitHub y 5.6 GitHub Pages |
-| [Integrante 2] | Desarrollo web 5.1–5.4 |
-| [Integrante 3] | — |
-| [Integrante 4] | — |
+| Adriel Liam Soto Jaramillo | |
+| Edilson Espejo Tamayo | — |
+| Jheremy Eduardo Porras Zuñiga | — |
+| Jose Antonio Challco Ramirez | — |
+| Sebastian Jhuliño Maldonado Galloso | — |
 
 ## Qué incluye
 
