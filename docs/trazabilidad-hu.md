@@ -1,62 +1,42 @@
 # Trazabilidad de las 30 HU Core
 
-Relación entre cada Historia de Usuario Core (Capítulo III) y su evidencia en el sitio, según la tabla 3.4 de la guía de implementación. En el código, cada elemento lleva el atributo `data-hu="HU-xxx"` para ubicarlo rápido (buscar `data-hu` en los archivos HTML).
+Es la misma tabla 5.1.5 del informe. En el código, cada elemento lleva el atributo `data-hu="HU-xxx"` (buscar `data-hu` en los HTML).
 
-> Los títulos completos de cada HU están en el Capítulo III del informe. Aquí se indica **dónde** y **cómo** se demuestra cada una.
+> "Implementada" significa que el flujo funciona en la interfaz con datos de demostración. Lo simulado está en [notas-tecnicas.md](notas-tecnicas.md), sección *Limitaciones conocidas*.
 
-## Módulo Adulto Mayor (voz y consultas)
+> Para entrar a los paneles: "Iniciar sesión" → "Demo familiar de confianza" o "Demo Moderador" → "Ingresar".
 
-| HU | Evidencia en la implementación | Cómo probarlo |
-|---|---|---|
-| HU-001 | Botón protagonista de voz de 110 px en *App › Inicio* (`#btn-mic`), "Dictar mi duda" en *Nueva Consulta* y "Consultar por voz" (72 px) en Consultas de la landing. | Tocar el micrófono: cambia a rojo, transcribe la duda y abre *Nueva Consulta*. |
-| HU-003 | Tarjetas rápidas "¿Qué te preocupa hoy?" (bono/premio, número desconocido, piden dinero o datos del banco). | Tocar una tarjeta: la duda se completa sola. |
-| HU-009 | Botón punteado "Adjuntar mensaje o captura de pantalla" (archivo real), "Usar una captura de ejemplo" y vista previa con "Quitar adjunto". | Adjuntar la captura de ejemplo y elegir "Responder ahora con IA". |
-| HU-011 | Permiso de Contactos en el inicio de sesión, interruptor "Analizar automáticamente contactos no agregados" y bloque "Ver historial de notificaciones" de la pestaña Reportes. | *Reportes › Ver historial de notificaciones*. |
-| HU-012 | Barra de navegación inferior con 4 opciones: Inicio, Reportes, Aprender y Mi perfil. | Recorrer las pestañas. |
+| HU | Título | Dónde | Estado | Cómo comprobarlo | Detalle en código |
+|---|---|---|---|---|---|
+| HU-001 | Notas de voz WhatsApp (ASR) | Chat de WhatsApp, App y Landing (Consultas) | Implementada | “Abrir Chat Oficial de WhatsApp” → toca el micrófono verde, habla y tócalo otra vez → verás “Escuchando tu consulta...” y lo que dijiste en menos de 3 s. Luego prueba “Simular audio vacío/inaudible”. | initWhatsApp(): grabación de hasta 60 s con Web Speech API (es-PE), ejemplo avisado si no hay micrófono y mensaje de audio inaudible. |
+| HU-003 | Dictado por voz de números sospechosos | Chat de WhatsApp | Implementada | “Abrir Chat Oficial de WhatsApp” → “Enviar Hola” → “Dictar un número” → escribe “nueve cinco cuatro uno dos”: pide las 9 cifras. Luego escribe “nueve cinco cuatro uno dos tres cuatro cinco seis”: muestra +51 954 123 456 en rojo. | leerNumeroDictado(): pasa palabras a cifras, exige 9 cifras que empiezan con 9 y las busca en la lista negra (cc_lista_negra). |
+| HU-005 | Tarjeta semáforo | Chat de WhatsApp, Landing (Consultas) y App | Implementada | “Verificar un mensaje ahora” → “Falso Bono del Estado” → tarjeta roja con ícono y título en mayúsculas. Toca “Comunicado Oficial Gob.pe” → tarjeta verde. | crearTarjetaSemaforo(): color + ícono + texto, con contraste de 7:1 o más. |
+| HU-006 | Nota de voz explicativa (TTS) | Chat de WhatsApp, Landing y App | Implementada | En cualquier resultado → “Escuchar explicación en voz alta”. En el chat → “Escuchar nota de voz · N s”. | speechSynthesis con voz es-PE (o la española disponible) a velocidad 0.9; textoAudio() dura entre 8 y 15 s. |
+| HU-007 | Resumen máx. 2 líneas sin tecnicismos | Todos los resultados | Implementada | Genera cualquier resultado → la explicación es corta y sin palabras difíciles. | explicar(): máximo 160 caracteres (criterio CA01), sin “phishing”, “malware”, “DNS”, “URL” ni “dominio”; lo revisan las pruebas automáticas. |
+| HU-009 | Contacto oficial WhatsApp | Header, Inicio, Consultas y App | Implementada | Header o Inicio → “Abrir Chat Oficial de WhatsApp” → toca el encabezado del chat: cuenta verificada, +51 999 000 123 y Clarify Innovation Labs → Cerrar → “Enviar Hola”: menú con 3 botones. | pages/whatsapp-oficial.html con perfil en &lt;dialog>, bienvenida sin registro y etiqueta “Simulación académica”. |
+| HU-011 | Análisis de mensajes reenviados | Chat de WhatsApp y App (Notificaciones) | Implementada | “Abrir Chat Oficial de WhatsApp” → “Bandeja de otros chats para reenviar” → “↪ Reenviar a ChequeaConmigo” → aparece “Reenviado muchas veces” y el resultado en menos de 4 s. Para varios: márcalos y toca “Reenviar los marcados”. | reenviar(): reenvío individual y múltiple; separa texto, enlaces y números. |
+| HU-012 | Menú por botones interactivos | Chat de WhatsApp y App | Implementada | “Abrir Chat Oficial de WhatsApp” → “Enviar Hola” → elige “Consultar por voz”, “Reenviar mensaje” o “Dictar un número”. En la app: Inicio, Reportes, Aprender y Mi perfil. | Máximo 3 botones por mensaje y barra inferior con aria-current="page". |
+| HU-013 | Botones táctiles ≥ 48×48 dp | Todo el sitio | Implementada | Abre la web en vista de celular (390 px): los botones miden 48 px o más, con 12 px de separación. Micrófonos: 68 px (chat), 72 px (web) y 110 px (app). | --touch-min: 48px, --btn-h: 52px, --gap-btn: 12px. Medido en las 5 páginas: 0 controles menores de 48 px. |
+| HU-014 | Tipografía escalable de alto contraste | App > Mi perfil > Configuraciones y todo el sitio | Implementada | App → “Mi perfil” → “Configuraciones de la App” → elige “Muy Grande” y activa “Modo Oscuro”: el texto crece y nada se sale. | Unidades rem, data-font (100 / 112.5 / 125 %), clase dark-mode y contraste de 7:1 o más. App y chat: 24 px. |
+| HU-015 | Borrar y Bloquear en 1 toque | Chat de WhatsApp y App | Implementada | En un resultado rojo del chat → “Borrar y Bloquear Remitente” → “Sí, borrar y bloquear” → aparece “Deshacer”. En la app → “Borrar y bloquear remitente” → “Deshacer bloqueo”. | Confirmación en &lt;dialog>, lista negra en cc_lista_negra y opción de deshacer (también en las notificaciones). |
+| HU-017 | Verificación de enlaces &lt; 5 s | Landing (Consultas), Chat y App | Implementada | “Verificar un mensaje ahora” → pega http://paquete-entrega-pe.top → “Consultar al Bot de IA” → rojo, con “Verificado en … s” (menos de 5 s) y los motivos. | analizarEnlace(): http/https, imitación de nombres, terminación sospechosa y enlace caído; tiempo medido en la web. |
+| HU-018 | Cotejo con bases de fact-checking | Motor de verificación, Chat y Panel Moderador | Implementada | “Verificar un mensaje ahora” → pega “Mañana habrá un terremoto grado 9 en Lima, reenvía a todos” → “Contrastado con Verificador LR” con enlace. Luego pega “Dicen que mañana cierran todos los bancos del Perú” → amarillo; el caso llega a la cola del moderador. | buscarVerificacion(): compara con notas guardadas; registrarConsulta() envía el rumor sin nombre a cc_consultas_moderador. |
+| HU-019 | Detección de urgencia / suplantación bancaria | Landing (Consultas), Chat y App | Implementada | “Verificar un mensaje ahora” → pega “Su cuenta BCP será bloqueada en 2 horas, actualice su clave aquí” → rojo, “Señales encontradas” y “Ningún banco solicita claves…”. | analizarMensaje(): reglas por urgencia, amenaza y pedido de claves; marca cada señal y agrega el aviso bancario. |
+| HU-020 | Verificación de falsos bonos estatales | Landing (Consultas), Chat, Aprender y Fichas | Implementada | “Verificar un mensaje ahora” → pega “Bono Extraordinario S/ 700” → rojo con enlace a Gob.pe. Luego pega “Cronograma oficial Pensión 65” → verde. | Lista de programas reales del Estado con enlace a gob.pe frente a bonos que no existen. |
+| HU-021 | Vinculación de contacto familiar de rescate | Panel Familiar y App | Implementada | “Iniciar sesión” → “Demo familiar de confianza” → “Ingresar” → “Contacto de Rescate” → llena nombre, celular de 9 dígitos y relación → “Vincular contacto de rescate” → “Paso 2 de 2” → “Simular confirmación” → “Vinculado”. | Validación en tiempo real; guarda en cc_rescate y cc_app_familiar, y avisa al chat. |
+| HU-022 | Notificación espejo condicional | Chat o App → Panel Familiar | Implementada | Abre el Panel Familiar en otra pestaña. En el chat envía el mensaje del BCP (HU-019) → el panel muestra “ALERTA CRÍTICA ESPEJO” y una ficha nueva sin recargar. | cc_fichas_espejo + evento storage; solo si es rojo y hay riesgo de dinero. |
+| HU-023 | Filtro de privacidad estricta | Chat o App → Panel Familiar | Implementada | En el chat envía “Cronograma oficial Pensión 65” → sello “Privado: esta consulta NO se comparte con tu familiar de confianza” → en el Panel Familiar no hay ficha nueva; solo sube el contador de “Filtro de Privacidad Activo”. | registrarConsulta(): lo seguro solo suma 1 en cc_privacidad_protegidas; no guarda el texto. |
+| HU-025 | Ficha Ejecutiva en 1 pantalla | Panel Familiar | Implementada | “Iniciar sesión” → “Demo familiar de confianza” → “Ingresar” → “Fichas Ejecutivas de Incidencia” → usa “Riesgo financiero (grave)” y “Riesgo medio / dudoso”. | Ficha con Remitente, Tipo de Amenaza, Mensaje Clave y Acción Sugerida; filtros con aria-pressed. |
+| HU-026 | Identificación técnica de remitente y URL real | Panel Familiar y App (Notificaciones) | Implementada | “Iniciar sesión” → “Demo familiar de confianza” → “Ingresar” → mira “Dominio real” en rojo → tócalo: “Por seguridad bloqueamos este enlace: no se puede abrir.” | Dominio raíz en letra monoespaciada, señales de imitación y sin enlace que se pueda abrir. |
+| HU-029 | Validación de bloqueo en 1 toque | Panel Familiar → Chat | Implementada | “Iniciar sesión” → “Demo familiar de confianza” → “Ingresar” → “Validar Bloqueo y Advertir” → cambia a “✓ Protegido con Éxito” y el chat recibe la confirmación. | Cambia la ficha al instante y guarda el aviso en cc_chat_avisos. |
+| HU-031 | Botón de llamada rápida familiar | Chat, App y Panel Familiar | Implementada | En un resultado rojo del chat o de la app → “Llamar a mi familiar de confianza”. En el panel → “Llamar a Erna ahora”. | Enlaces tel:+51… que usan el familiar vinculado. |
+| HU-033 | Extracción de fotogramas | Panel Moderador (Análisis Multimodal) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → en el caso del video del “médico”, “Aceptar Caso” → “Extraer fotogramas clave” → 6 fotogramas con “Ampliar HD” y “Descargar”. También acepta un video tuyo .mp4 o .webm. | &lt;canvas> para el video propio y fotogramas de ejemplo; lupa y descarga. |
+| HU-034 | Búsqueda inversa integrada | Panel Moderador (cada fotograma) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → extrae los fotogramas (HU-033) → “Búsqueda Inversa” → panel lateral con “Fecha más antigua” (14 de marzo de 2019). | busquedaInversa(): resultados de ejemplo en orden de fecha y caso “Sin coincidencias: contenido inédito”. |
+| HU-036 | Triangulación Minsa / Digemid | Panel Moderador (Fuentes oficiales de salud) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → en el caso del video del “médico”, “Aceptar Caso” → “Adjuntar al veredicto”: la fuente entra al editor. Luego escribe “Dr. Carlos Méndez” → “Verificar Profesional”. | 3 alertas reales con enlace a gob.pe (Digemid, Minsa y EsSalud) y buscador CMP de ejemplo. |
+| HU-037 | Cola de micro-tareas por tiempo | Panel Moderador (Cola de Micro-Tareas) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → “Todos”, “5 min”, “10 min” y “15 min”. También aparecen los rumores enviados desde HU-018. | Filtros con aria-pressed; lee cc_consultas_moderador. |
+| HU-038 | Reserva temporal de ticket | Panel Moderador (cola y reserva) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → “Aceptar Caso” → “Reservado por ti” y reloj de 20:00. En otra pestaña dice “Lo revisa otro moderador”. | cc_reservas_mod, role="timer", avisos a 10, 5 y 1 minuto, y liberación automática. |
+| HU-041 | Plantilla con conclusión obligatoria | Panel Moderador (Editor Pedagógico de Veredictos) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → “Publicar Veredicto” con la conclusión vacía: muestra error. Escribe la conclusión → “Así lo verá en WhatsApp” cambia al instante. | Conclusión obligatoria (60 caracteres), explicación (160) con contador y vista previa. |
+| HU-042 | Detector de jergas técnicas | Panel Moderador (Editor Pedagógico de Veredictos) | Implementada | “Iniciar sesión” → “Demo Moderador” → “Ingresar” → “Probar texto con tecnicismos” → subraya 5 palabras → “Cambiar todas” → 0 palabras y “Óptima para adultos mayores”. | Evento input, lista de 6 jergas, cambio en 1 clic y legibilidad Flesch-Szigriszt (meta: 70). |
+| HU-045 | Propagación a base comunitaria | Panel Moderador → Landing (Alertas) y Chat | Implementada | Publica un veredicto → vuelve a la landing → “Alertas comunitarias”: aparece “Nuevo”. Pregunta por ese caso en el chat: responde con la conclusión publicada. | cc_repo_alertas, leído por Alertas comunitarias y por buscarEnRepo() del motor. |
 
-## Veredictos Semáforo y accesibilidad de la interfaz
-
-| HU | Evidencia | Cómo probarlo |
-|---|---|---|
-| HU-005 | Tarjeta de Semáforo verde / ámbar / rojo (borde de 3 px, fondo tintado al 10 %, ícono, conclusión en mayúsculas) con texto AAA. | Consultas: los tres ejemplos dan rojo, rojo y verde. |
-| HU-006 | "Escuchar explicación en voz alta" (`speechSynthesis`), opción "Leer respuestas en voz alta automáticamente" y lecciones con audio en *Aprender*. | Tocar "Escuchar…" en un resultado. |
-| HU-007 | Explicaciones de 60 a 90 caracteres (límite 160), sin tecnicismos. | Ver cualquier resultado. |
-| HU-013 | Botones de 52 px de alto (mínimo 48 × 48), separación de 12 px, micrófono de 72 px (web) y 110 px (app). | Inspeccionar con DevTools. |
-| HU-014 | Selector de tamaño de letra (Normal / Grande / Muy Grande) y Modo Oscuro en *Configuraciones*. | *Mi Perfil › Configuraciones*. |
-| HU-015 | "Borrar y bloquear remitente" con confirmación y opción **Deshacer**; "Bloquear número" en contactos no agregados. | Resultado rojo › Borrar y bloquear. |
-
-## Motor de verificación inmediata 24/7
-
-| HU | Evidencia | Cómo probarlo |
-|---|---|---|
-| HU-017 | Detección de direcciones web que imitan entidades (`bono-familiar-gob.pe.cobro-seguro.com`, `serpost-entregas.info`). | Consultas: ejemplo "Falso Bono del Estado". |
-| HU-018 | Detección de urgencia y pedidos bancarios ("hoy", "24 horas", "clave", "tarjeta", "Yape"). | Ejemplo "Estafa de Paquetería S/ 2". |
-| HU-019 | Cotejo con dominios oficiales (`gob.pe`, `serpost.com.pe`, `bn.com.pe`, `sedapal.com.pe`). | Ejemplo "Comunicado Oficial Gob.pe" (verde). |
-| HU-020 | Historial de notificaciones (segura / no segura) y detalle de cada notificación con enlaces desactivados y botones Analizar / Enviar / Bloquear. | *Reportes › Ver historial de notificaciones › +51 984 512 337*. |
-
-## Panel del Familiar de confianza y privacidad
-
-| HU | Evidencia | Cómo probarlo |
-|---|---|---|
-| HU-021 | Módulo "Contacto de Rescate" con validación de 9 dígitos peruanos. | Escribir 812345678 (error) y 912345678 (válido). |
-| HU-022 | "Alerta espejo condicional" e "Consultas que Erna te envió" (llegan desde la app con "Consultar a mi familiar de confianza"). | Enviar una consulta en la app y abrir el panel. |
-| HU-023 | Tarjeta "Privacidad estricta": solo alertas financieras graves, nunca chats privados. | Panel Familiar. |
-| HU-025 | Ficha Ejecutiva por cada notificación no segura (remitente, tipo de amenaza, dominio real y acción sugerida), filtrable por "Riesgo financiero" o "Riesgo medio / dudoso". | Panel Familiar. |
-| HU-026 | Dominio real resaltado en rojo y **no cliqueable**. | Panel Familiar › Dominio real. |
-| HU-029 | "Validar Bloqueo y Advertir" → cambia a verde "✓ Validación enviada con éxito" y la ficha a "✓ Protegido con Éxito". | Panel Familiar. |
-| HU-031 | Llamada rápida: "Llamar a Erna ahora" (panel) y "Llamar a Carlos ahora" (app). | Botones de llamada (`tel:`). |
-
-## Panel del Moderador y red
-
-| HU | Evidencia | Cómo probarlo |
-|---|---|---|
-| HU-033 | Fotogramas clave del video con hallazgo por fotograma. | Aceptar el caso de 15 min del "médico". |
-| HU-034 | Búsqueda inversa simulada de la imagen original. | "Buscar la imagen original". |
-| HU-036 | Sugerencias Minsa / Digemid para casos de salud. | Caso del "médico". |
-| HU-037 | Cola de micro-tareas filtrable por duración (Todos / 5 / 10 / 15 min). | Filtros de la cola. |
-| HU-038 | Reserva temporal con temporizador regresivo de 20:00 y avisos a los 10, 5 y 1 minuto. | "Aceptar Caso". |
-| HU-041 | Editor con conclusión obligatoria y explicación de máximo 160 caracteres con contador. | Publicar sin conclusión. |
-| HU-042 | Detector de jergas en vivo (evento `input`): phishing, malware, deepfake, URL, con botón de reemplazo sencillo. | Escribir "phishing" en la explicación. |
-| HU-045 | "Publicar Veredicto" inserta la tarjeta en el repositorio del panel y en "Alertas Comunitarias" de la landing (`localStorage`). | Publicar y abrir `index.html#alertas`. |
-
-**Total: 30 HU Core** (5 + 6 + 4 + 7 + 8).
+**Total: 30 HU Core, 30 implementadas.**

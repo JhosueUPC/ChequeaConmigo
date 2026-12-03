@@ -341,9 +341,10 @@
     gob: 'Gobierno del Perú: consulta si te corresponde un subsidio solo en la web oficial www.gob.pe/bonos con tu DNI. Nunca te pediremos claves ni pagos.'
   };
 
-  const OFICIALES = ['gob.pe', 'serpost.com.pe', 'bn.com.pe', 'sedapal.com.pe'];
+  const OFICIALES = ['gob.pe', 'serpost.com.pe', 'bn.com.pe', 'sedapal.com.pe', 'viabcp.com', 'bbva.pe', 'interbank.pe'];
   const IMITA_ENTIDAD = /(gob|bono|serpost|banco|bcp|bbva|interbank|nacion|yape|sunat|reniec|essalud|minsa|sedapal)/;
   const TITULOS = { peligro: 'CUIDADO: ES UNA ESTAFA', dudoso: 'DUDOSO: MEJOR CONFIRMA', seguro: 'PARECE SEGURO' };
+  const TITULO_FALSO = 'CUIDADO: ES FALSO';
   const ICONO_NIVEL = { peligro: 'dangerous', dudoso: 'warning', seguro: 'verified' };
 
   const RE_ENLACE = /(?:https?:\/\/)?(?:www\.)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?:\/\S*)?/gi;
@@ -361,13 +362,177 @@
 
   const esOficial = (d) => OFICIALES.some((o) => d === o || d.slice(-(o.length + 1)) === '.' + o);
 
+  /* --- Enlaces (HU-017): protocolo, extensión, imitación de marcas y enlaces caídos --- */
+  const MARCAS = ['bcp', 'bbva', 'interbank', 'scotiabank', 'bn', 'serpost', 'sedapal', 'yape', 'gob', 'sunat', 'reniec', 'essalud', 'minsa'];
+  const EXTENSION_RARA = /\.(top|xyz|click|info|online|site|live|shop|icu|buzz)$/;
+  const ENLACES_CAIDOS = ['enlace-caido.test', 'pagina-borrada.test'];
+  const SUFIJO_DOBLE = /\.(com|gob|org|edu|net|mil|nom)\.pe$/;
+
+  /** Cantidad de letras que cambian entre dos palabras del mismo largo (máximo útil: 1). */
+  function letrasDistintas(a, b) {
+    if (a.length !== b.length) return 9;
+    let n = 0;
+    for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) n += 1;
+    return n;
+  }
+
+  function analizarEnlace(url) {
+    const texto = String(url || '').trim().toLowerCase();
+    const dominio = texto.replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#:]/)[0];
+    const partes = dominio.split('.');
+    const raiz = partes.slice(SUFIJO_DOBLE.test(dominio) ? -3 : -2).join('.');
+    let imita = null;
+    if (!esOficial(dominio)) {
+      const palabras = dominio.split(/[.-]/);
+      imita = MARCAS.find((m) => palabras.some((p) => p === m || (m.length >= 5 && letrasDistintas(p, m) === 1))) || null;
+    }
+    return {
+      dominio: dominio,
+      raiz: raiz,
+      https: /^https:/.test(texto) ? true : (/^http:/.test(texto) ? false : null),
+      extensionRara: EXTENSION_RARA.test(dominio),
+      imita: imita,
+      caido: ENLACES_CAIDOS.indexOf(dominio) >= 0
+    };
+  }
+
+  /* --- Fuentes (HU-018, HU-020). Las notas con enlace se abrieron y comprobaron el 02/12/2026.
+         Lo marcado con ejemplo: true es contenido de demostración, no una nota real. --- */
+  const NOTAS = [
+    { agencia: 'Verificador LR', titulo: 'Es falso que el Banco de la Nación envíe mensajes de texto para informar sobre cobro de Bono Yanapay', fecha: 'setiembre de 2021', veredicto: 'FALSO',
+      url: 'https://larepublica.pe/verificador/2021/09/24/es-falso-que-el-banco-de-la-nacion-envie-mensajes-de-texto-para-informar-sobre-cobro-de-bono-yanapay',
+      claves: ['banco', 'nacion', 'mensaje', 'texto', 'bono', 'yanapay', 'cobro'] },
+    { agencia: 'Verificador LR', titulo: 'Mensaje de texto que pide que actualices tus datos del banco es falso', fecha: 'abril de 2020', veredicto: 'FALSO',
+      url: 'https://larepublica.pe/verificador/2020/04/25/peru-whatsapp-bcp-mensaje-de-texto-que-pide-que-actualices-tus-datos-del-banco-es-falso',
+      claves: ['mensaje', 'texto', 'pide', 'actualizar', 'actualice', 'datos', 'banco'] },
+    { agencia: 'Salud con Lupa', titulo: 'El dióxido de cloro no oxigena tu sangre pero sí la oxida', fecha: 'agosto de 2020', veredicto: 'FALSO',
+      url: 'https://saludconlupa.com/comprueba/el-dioxido-de-cloro-no-oxigena-tu-sangre-pero-si-la-oxida/',
+      claves: ['dioxido', 'cloro', 'cura', 'tomar', 'oxigena', 'sangre'] },
+    { agencia: 'Salud con Lupa', titulo: 'Los fraudes de la industria de productos naturales', fecha: 'julio de 2019', veredicto: 'ENGAÑOSO',
+      url: 'https://saludconlupa.com/comprueba/los-fraudes-de-la-industria-de-productos-naturales/',
+      claves: ['producto', 'natural', 'cura', 'diabetes', 'moringa', 'cancer', 'capsulas'] },
+    { agencia: 'AFP Factual', titulo: 'Ejemplo: nadie puede predecir un terremoto', fecha: 'demostración', veredicto: 'FALSO', url: null, ejemplo: true,
+      claves: ['terremoto', 'sismo', 'predice', 'prediccion', 'magnitud', 'nasa', 'noche'] },
+    { agencia: 'Verificador LR', titulo: 'No, IGP no anunció un terremoto en Yurimaguas y Tarapoto', fecha: 'abril de 2023', veredicto: 'FALSO',
+      url: 'https://larepublica.pe/verificador/2023/04/11/no-igp-no-anuncio-un-terremoto-en-yurimaguas-y-tarapoto-983587',
+      claves: ['igp', 'terremoto', 'anuncio', 'yurimaguas', 'tarapoto'], anuncia: true },
+    { agencia: 'Moderadores de ChequeaConmigo', titulo: 'Ejemplo: falso corte de agua en todo Lima', fecha: 'demostración', veredicto: 'FALSO', url: null, ejemplo: true,
+      claves: ['corte', 'cortan', 'agua', 'lima', 'sedapal', 'horas'] }
+  ];
+  const PROGRAMAS = [
+    { re: /pension ?65/, nombre: 'Pensión 65', url: 'https://www.gob.pe/pension65' },
+    { re: /programa juntos|juntos.{0,25}(cronograma|cobro|pago)|(cronograma|cobro|pago).{0,25}\bjuntos\b/, nombre: 'Juntos', url: 'https://www.gob.pe/juntos' },
+    { re: /programa contigo|\bcontigo\b.{0,25}(cronograma|cobro|pago)|(cronograma|cobro|pago).{0,25}\bcontigo\b/, nombre: 'Contigo', url: 'https://www.gob.pe/contigo' }
+  ];
+  const BONO_FALSO = /(bono|subsidio).{0,25}(extraordinario|familiar|universal|emergencia|mujer|solidario|yanapay|del estado|s\/ ?\d)/;
+  const PALABRAS_VACIAS = /^(para|como|este|esta|esto|todo|toda|todos|todas|sera|seran|pero|desde|hasta|sobre|donde|cuando|porque|dicen|comparte|falso|falsa)$/;
+
+  const palabrasClave = (texto) => normalizar(texto).split(/[^a-z0-9ñ]+/).filter((p) => p.length >= 4 && !PALABRAS_VACIAS.test(p));
+  /** Parte de las claves que aparece en el texto. Pide al menos 3 coincidencias. */
+  function parecido(claves, texto) {
+    const enTexto = palabrasClave(texto);
+    const aciertos = claves.filter((c) => enTexto.indexOf(c) >= 0).length;
+    return aciertos >= 3 ? aciertos / claves.length : 0;
+  }
+
+  /** ¿Anuncia un sismo que todavía no ocurre? Nadie puede predecirlo. Un sismo ya ocurrido o un simulacro no cuenta. */
+  function anunciaSismo(texto) {
+    const t = normalizar(texto).replace(/esta manana/g, ' ');
+    return /(terremoto|sismo|temblor)/.test(t) && !/simulacro/.test(t) &&
+      /(\bmanana\b|habra|se viene|va a (haber|venir)|inminente|predi[cj]|ocurrira|esta semana|esta noche|proxim[oa]s? (horas|dias))/.test(t);
+  }
+
+  function buscarVerificacion(texto) {
+    let mejor = null;
+    NOTAS.forEach((n) => {
+      const s = parecido(n.claves, texto) || (n.anuncia && anunciaSismo(texto) ? 0.35 : 0);
+      if (s >= 0.35 && (!mejor || s > mejor.similitud)) {
+        mejor = { agencia: n.agencia, titulo: n.titulo, fecha: n.fecha, veredicto: n.veredicto, url: n.url, ejemplo: !!n.ejemplo, similitud: s };
+      }
+    });
+    return mejor;
+  }
+
+  /** Une conclusión y explicación con punto; si no caben, deja solo las frases completas que entran. */
+  function unirVeredicto(conclusion, explicacion, max) {
+    const inicio = String(conclusion || '').trim();
+    let salida = inicio && !/[.!?…]$/.test(inicio) ? inicio + '.' : inicio;
+    (String(explicacion || '').trim().match(/[^.!?…]+[.!?…]*/g) || []).some((f) => {
+      const junto = (salida + ' ' + f.trim()).trim();
+      if (junto.length > max) return true;
+      salida = junto;
+      return false;
+    });
+    return salida;
+  }
+
+  /** Veredictos que publicaron los moderadores (HU-045). */
+  function buscarEnRepo(texto) {
+    return store.get('cc_repo_alertas', []).find((a) => parecido(palabrasClave(a.titulo), texto) >= 0.35) || null;
+  }
+
+  /** Distingue un rumor (para el moderador) de una charla común (privada). */
+  function esRumor(texto) {
+    const t = normalizar(texto);
+    const fuertes = /(dicen que|me contaron que|compart[ea]|reenvi[ae]|pasalo|difund[ea]|ultimo minuto|esta confirmado|\bcadena\b)/;
+    const debiles = t.match(/(cierran|cerraran|cortan|corte de|alerta|toque de queda|escasez|terremoto|se viene|\bcura\b|\bcuran\b|saqueo|prohib)/g) || [];
+    return fuertes.test(t) || debiles.length >= 2;
+  }
+
+  /* --- Números dictados (HU-003) y lista negra comunitaria (HU-015) --- */
+  const NUMERO_HABLADO = { cero: 0, uno: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15,
+    dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27,
+    veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+
+  function leerNumeroDictado(texto) {
+    const piezas = normalizar(texto).split(/[^a-z0-9]+/).filter(Boolean);
+    let digitos = '';
+    for (let i = 0; i < piezas.length; i += 1) {
+      const p = piezas[i];
+      if (/^\d+$/.test(p)) { digitos += p; continue; }
+      const v = Object.prototype.hasOwnProperty.call(NUMERO_HABLADO, p) ? NUMERO_HABLADO[p] : null;
+      if (v === null) continue;
+      const unidad = NUMERO_HABLADO[piezas[i + 2]];
+      if (v >= 30 && piezas[i + 1] === 'y' && unidad >= 1 && unidad <= 9) { digitos += String(v + unidad); i += 2; } else digitos += String(v);
+    }
+    if (digitos.length === 11 && digitos.indexOf('51') === 0) digitos = digitos.slice(2);
+    let estado = 'ok';
+    if (!digitos) estado = 'vacio';
+    else if (digitos.length < 9) estado = 'faltan';
+    else if (digitos.length > 9) estado = 'sobran';
+    else if (digitos.charAt(0) !== '9') estado = 'invalido';
+    return { digitos: digitos, estado: estado, formato: estado === 'ok' ? '+51 ' + formatearTelefono(digitos) : null };
+  }
+
+  /** Números de ejemplo: no corresponden a denuncias reales. */
+  const ListaNegra = {
+    _leer: () => store.get('cc_lista_negra', ['954123456', '981444210', '999888777']),
+    tiene(n) { return this._leer().indexOf(limpiarTelefono(n)) >= 0; },
+    agregar(n) { const d = limpiarTelefono(n); if (validarTelefono(d) && !this.tiene(d)) store.set('cc_lista_negra', this._leer().concat([d])); },
+    quitar(n) { const d = limpiarTelefono(n); store.set('cc_lista_negra', this._leer().filter((x) => x !== d)); }
+  };
+
+  /** Primer celular peruano escrito dentro de un texto, o null. */
+  function numeroEnTexto(texto) {
+    const m = String(texto || '').match(/(?:^|[^\d])((?:\+?51[\s-]?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3})(?!\d)/);
+    return m ? limpiarTelefono(m[1]) : null;
+  }
+
   function explicar(nivel, t, datos) {
     // Explicaciones cortas (2 líneas en escritorio, ≤ 160 caracteres) y sin tecnicismos. HU-007.
+    if (datos.repo) return unirVeredicto(datos.repo.conclusion, datos.repo.explicacion, 160);
+    if (datos.caido) return 'Este enlace ya no funciona o fue borrado. No lo vuelvas a abrir ni lo reenvíes.';
+    if (nivel === 'seguro' && datos.programa) return datos.programa.nombre + ' es un programa real del Estado. Consulta sus fechas solo en gob.pe.';
+    if (datos.nota) return datos.nota.agencia + (/^Moderadores/.test(datos.nota.agencia) ? ' ya revisaron' : ' ya revisó') + ' un mensaje parecido. No es confiable: no lo compartas.';
+    if (nivel === 'dudoso' && datos.inedito) return 'Nadie confirmó este rumor todavía. No lo compartas: lo revisará un moderador.';
     if (nivel === 'peligro') {
+      if (datos.bono) return 'El Estado no tiene ese bono. Consulta solo en gob.pe y no des tus datos.';
+      if (datos.enListaNegra) return 'Otras personas ya denunciaron ese número. No respondas y bloquéalo.';
       if (datos.familiar) return 'Tu familia no te pediría dinero así. Llama al número que ya conoces antes de hacer algo.';
       if (datos.banco) return 'Tu banco nunca pide claves ni códigos. Cuelga y llama tú al número de tu tarjeta.';
       if (/(paquete|envio|aduana|serpost)/.test(t)) return 'Ninguna empresa de envíos cobra S/ 2 por mensaje. Es una trampa para robar tu tarjeta.';
       if (/(bono|subsidio)/.test(t)) return 'El Estado nunca pide claves para un bono. El enlace es falso: no lo abras y bórralo.';
+      if (datos.enlace) return 'Ese enlace lleva a una página falsa. No lo abras y borra el mensaje.';
       return 'Te piden datos o dinero con trampas. No respondas y borra el mensaje.';
     }
     if (nivel === 'dudoso') return 'Hay señales raras. No compartas datos y confirma con tu familiar antes de responder.';
@@ -380,7 +545,13 @@
    * @returns {{nivel:'peligro'|'dudoso'|'seguro', titulo:string, explicacion:string, motivos:string[], dominio:(string|null)}}
    */
   function analizarMensaje(texto) {
+    const inicio = window.performance ? window.performance.now() : Date.now();
     const original = String(texto || '');
+    const enlaces = (original.match(new RegExp(RE_ENLACE.source, 'gi')) || []).map(analizarEnlace);
+    const repo = buscarEnRepo(original);
+    const nota = buscarVerificacion(original);
+    const numero = numeroEnTexto(original);
+    const enListaNegra = !!numero && ListaNegra.tiene(numero);
     // Las palabras clave se buscan en el texto SIN enlaces (p. ej. "gob.pe/bonos" no es una promesa de bono).
     const t = normalizar(original.replace(new RegExp(RE_ENLACE.source, 'gi'), ' '))
       .replace(/nunca (te )?(pediremos|solicitaremos|pedimos|pedira|pide)[^.!?]*/g, ' ');
@@ -413,16 +584,169 @@
       puntos -= 2;
       motivos.push('El enlace pertenece a una web oficial (' + oficiales[0] + ').');
     }
+    const imitado = enlaces.find((e) => e.imita);
+    const raro = enlaces.find((e) => e.extensionRara);
+    const sinCandado = enlaces.find((e) => e.https === false);
+    const caido = enlaces.find((e) => e.caido);
+    if (imitado && falsos.indexOf(imitado.dominio) < 0) { puntos += 2; motivos.push('La dirección imita a una entidad conocida: ' + imitado.dominio + '.'); }
+    if (raro) { puntos += 2; motivos.push('La dirección termina en “.' + raro.dominio.split('.').pop() + '”, muy usada en páginas falsas.'); }
+    if (sinCandado) { puntos += 1; motivos.push('La página no tiene conexión segura (empieza con “http” y no con “https”).'); }
+    if (enListaNegra) { puntos += 3; motivos.push('El número ' + formatearTelefono(numero) + ' está en la lista de números denunciados.'); }
+
+    const programa = PROGRAMAS.find((p) => p.re.test(t)) || null;
+    const bono = BONO_FALSO.test(t) && !oficiales.length && !programa;
+    if (bono) { puntos += 3; motivos.push('Ese bono no está entre los programas del Estado que figuran en gob.pe.'); }
+
+    const marcadores = (t.match(/(urgente|urgencia|\bhoy( mismo)?\b|ahora mismo|inmediat[oa]|en \d+ horas|\d+ horas|bloquead[oa]|suspendid[oa]|se bloqueara|clave|cvv|token|contrasena)/g) || [])
+      .map((m) => m.replace(/^en /, '')).filter((m, i, l) => l.indexOf(m) === i);
+    const hablaDeBanco = /(banco|bcp|bbva|interbank|scotiabank|tarjeta|su cuenta|tu cuenta)/.test(t);
+    const avisoBanco = hablaDeBanco && (pideDatos || urgencia || banco) && !programa ? 'Ningún banco solicita claves ni transferencias urgentes por mensaje' : null;
+
+    // Intimidación bancaria: "su cuenta será bloqueada…" y una orden ("actualice aquí"). HU-019.
+    const amenazaBanco = /\b(su|sus|tu|tus) (cuenta|tarjeta|usuario|banca)\b[^.!?]{0,40}(bloque|suspend|inactiv|cancelad|deshabilit|restring)/.test(t);
+
+    const limpio = !pideDatos && !urgencia && !falsos.length && !desconocidos.length && !enListaNegra;
+    // Privacidad (HU-023): hablar de dinero o del banco no basta; debe haber una trampa o un pedido claro.
+    const pideAccion = /\b(actualic[ea]|actualiza|ingres(a|e|ar|ando)|envi(a|e|ame|enos)|mand(a|e|ame)|deposit(a|e|ar|ame)|yape(a|ar|ame|es)|transfier[ea]|transferir|paga|pagar|haz clic|confirm[ea]|valid[ea]|piden?|solicitan?)\b/.test(t) ||
+      /\b(pague|entregue|llame|brinde)(?![\wáéíóú])/i.test(original); // “pague” (orden), no “pagué” (pasado)
+    if (amenazaBanco && pideAccion) { puntos += 2; motivos.push('Te asusta con bloquear tu cuenta para que obedezcas rápido.'); }
+    const prueba = !!(falsos.length || imitado || raro || bono || enListaNegra);
+    const base = puntos >= 3 && (prueba || pideAccion) ? 'peligro' : (puntos >= 1 ? 'dudoso' : 'seguro');
+    let nivel = base;
+    let origen = 'reglas';
+    let fuente = null;
+    if (repo) {
+      nivel = { FALSO: 'peligro', 'ENGAÑOSO': 'dudoso', VERDADERO: 'seguro' }[repo.veredicto] || 'dudoso';
+      origen = 'repo';
+      fuente = { agencia: 'Moderadores de ChequeaConmigo', titulo: repo.titulo, fecha: '', veredicto: repo.veredicto, url: null, ejemplo: false };
+    } else if (nota) {
+      if (base !== 'peligro') nivel = nota.veredicto === 'FALSO' ? 'peligro' : 'dudoso';
+      origen = 'fuente';
+      fuente = nota;
+    } else if (programa && limpio) {
+      nivel = 'seguro';
+      origen = 'programa';
+      fuente = { agencia: 'Gob.pe', titulo: 'Página oficial de ' + programa.nombre, fecha: '', veredicto: 'VERDADERO', url: programa.url, ejemplo: false };
+    } else if (bono) {
+      fuente = { agencia: 'Gob.pe', titulo: 'Programas del Estado', fecha: '', veredicto: 'FALSO', url: 'https://www.gob.pe', ejemplo: false };
+    } else if (caido && nivel === 'seguro') {
+      nivel = 'dudoso';
+    }
+    const inedito = origen === 'reglas' && nivel !== 'peligro' && !caido && !oficiales.length && esRumor(original);
+    if (inedito) { nivel = 'dudoso'; motivos.push('Es un rumor que ninguna fuente confirmó todavía.'); }
+    if (repo) motivos.unshift('Un moderador ya revisó este mensaje.');
+    else if (nota) motivos.unshift('Contrastado con ' + nota.agencia + (nota.ejemplo ? ' (ejemplo).' : '.'));
     if (!motivos.length) motivos.push('No encontramos enlaces raros, pedidos de dinero ni mensajes de urgencia.');
 
-    const nivel = puntos >= 3 ? 'peligro' : (puntos >= 1 ? 'dudoso' : 'seguro');
+    let amenaza = 'Engaño por mensaje';
+    if (bono) amenaza = 'Falso bono del Estado';
+    else if (familiar) amenaza = 'Familiar en apuros';
+    else if (avisoBanco) amenaza = 'Suplantación de banco';
+    else if (enlaces.length) amenaza = 'Página falsa que roba datos';
     return {
       nivel: nivel,
-      titulo: TITULOS[nivel],
-      explicacion: explicar(nivel, t, { familiar: familiar, banco: banco, oficiales: oficiales }),
+      titulo: nivel === 'peligro' && base !== 'peligro' ? TITULO_FALSO : TITULOS[nivel], // una cadena falsa no siempre es una estafa
+      explicacion: explicar(nivel, t, { familiar: familiar, banco: banco || !!avisoBanco, oficiales: oficiales, repo: repo, caido: caido, programa: programa, nota: nota, inedito: inedito, bono: bono, enListaNegra: enListaNegra, enlace: enlaces.length > 0 }),
       motivos: motivos,
-      dominio: falsos[0] || desconocidos[0] || oficiales[0] || null
+      dominio: falsos[0] || desconocidos[0] || oficiales[0] || null,
+      enlaces: enlaces,
+      numero: numero,
+      marcadores: marcadores,
+      avisoBanco: avisoBanco,
+      fuente: fuente,
+      repoId: repo ? repo.id : null,
+      origen: origen,
+      inedito: inedito,
+      amenaza: amenaza,
+      riesgoFinanciero: nivel === 'peligro' && !!(prueba || (pideAccion && (pideDatos || banco || avisoBanco))),
+      ms: (window.performance ? window.performance.now() : Date.now()) - inicio
     };
+  }
+
+  /* ---------------------------------------------------------------------
+     A DÓNDE VA CADA CONSULTA (HU-018, HU-022, HU-023, HU-045)
+     Roja financiera → familiar de confianza. Segura → queda privada.
+     Rumor nuevo → moderador, sin nombre. El texto de una consulta segura no se guarda aquí.
+     --------------------------------------------------------------------- */
+  function huella(texto) {
+    const t = normalizar(texto).replace(/\s+/g, ' ').trim();
+    let h = 5381;
+    for (let i = 0; i < t.length; i += 1) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
+  /** Texto de la nota de voz: entre 8 y 15 segundos a velocidad 0.9 (unas 2,2 palabras por segundo). HU-006. */
+  function textoAudio(res) {
+    const accion = {
+      peligro: 'No respondas. Borra el mensaje y avisa a tu familia.',
+      dudoso: 'Espera antes de actuar y pregunta a alguien de confianza.',
+      seguro: 'Puedes estar tranquilo. Si algo cambia, escríbenos otra vez.'
+    }[res.nivel];
+    const contar = (t) => t.split(/\s+/).filter(Boolean).length;
+    let texto = res.titulo.toLowerCase().replace(/^./, (l) => l.toUpperCase()) + '. ' + res.explicacion;
+    if (contar(texto + ' ' + accion) <= 32) texto += ' ' + accion;
+    return { texto: texto, segundos: Math.max(8, Math.min(15, Math.round(contar(texto) / 2.2))) };
+  }
+
+  /** Respuesta del chat para un número dictado o escrito. nivel null = pedir otra vez. HU-003. */
+  function respuestaNumero(texto) {
+    const n = leerNumeroDictado(texto);
+    const pedir = (explicacion) => ({ nivel: null, explicacion: explicacion });
+    if (n.estado === 'vacio') return pedir('No encontramos un número. Díctalo cifra por cifra, por favor.');
+    if (n.estado === 'faltan') return pedir('Parece que faltan números; los teléfonos en Perú tienen 9 cifras. ¿Podrías dictarlo otra vez?');
+    if (n.estado === 'sobran') return pedir('Parece que sobran números; los teléfonos en Perú tienen 9 cifras. ¿Podrías dictarlo otra vez?');
+    if (n.estado === 'invalido') return pedir('Los celulares en Perú empiezan con 9. ¿Podrías dictarlo otra vez?');
+    const malo = ListaNegra.tiene(n.digitos);
+    const nivel = malo ? 'peligro' : 'dudoso';
+    return {
+      nivel: nivel, titulo: malo ? TITULOS.peligro : TITULOS.dudoso, numero: n.digitos, formato: n.formato, dominio: null,
+      explicacion: malo ? 'El ' + n.formato + ' fue denunciado por otras personas. No respondas y bloquéalo.' : 'El ' + n.formato + ' no está denunciado. Igual, no des claves ni dinero si no lo conoces.',
+      motivos: [malo ? 'Está en la lista de números denunciados.' : 'No está en la lista de números denunciados.'],
+      amenaza: 'Número denunciado', riesgoFinanciero: malo, inedito: false
+    };
+  }
+
+  /** Analiza, mide el tiempo desde que se pidió y reparte la consulta. */
+  function verificarYRegistrar(texto, canal, pedidoEn) {
+    const res = analizarMensaje(texto);
+    res.segundos = ((Date.now() - pedidoEn) / 1000).toFixed(1);
+    return Object.assign(res, registrarConsulta(res, texto, canal));
+  }
+
+  function registrarConsulta(res, texto, canal) {
+    const sinGuardar = { destino: 'sin-guardar', sello: 'Este navegador no guarda datos: no pudimos avisar a nadie.' };
+    if (res.repoId !== null && res.repoId !== undefined) {
+      const repo = store.get('cc_repo_alertas', []);
+      repo.forEach((a) => { if (a.id === res.repoId) a.familias = (a.familias || 0) + 1; });
+      store.set('cc_repo_alertas', repo);
+    }
+    if (res.nivel === 'peligro' && res.riesgoFinanciero) {
+      const fichas = store.get('cc_fichas_espejo', []);
+      const h = huella(texto);
+      const repetida = fichas.some((f) => f.huella === h && Date.now() - Date.parse(f.fecha) < 60000);
+      if (!repetida) {
+        fichas.unshift({
+          id: 'e' + Date.now(), huella: h, remitente: res.numero ? '+51 ' + formatearTelefono(res.numero) : 'Remitente no identificado', amenaza: res.amenaza,
+          mensajeClave: String(texto).trim().slice(0, 120), accion: 'Llamar a Erna y validar el bloqueo.', dominio: res.dominio, canal: canal,
+          fecha: new Date().toISOString(), estado: 'pendiente'
+        });
+        if (!store.set('cc_fichas_espejo', fichas.slice(0, 20))) return sinGuardar;
+      }
+      return { destino: 'familiar', sello: 'Avisamos a tu familiar de confianza para que te ayude' };
+    }
+    if (res.inedito) {
+      const casos = store.get('cc_consultas_moderador', []);
+      if (!casos.some((c) => c.texto === texto && c.estado === 'pendiente')) {
+        casos.push({ id: Date.now(), texto: texto, fecha: new Date().toISOString(), estado: 'pendiente', origen: 'automatico', anonima: true });
+        if (!store.set('cc_consultas_moderador', casos)) return sinGuardar;
+      }
+      return { destino: 'moderador', sello: 'La revisará un moderador, sin tu nombre' };
+    }
+    if (res.nivel === 'seguro') {
+      store.set('cc_privacidad_protegidas', store.get('cc_privacidad_protegidas', 0) + 1);
+      return { destino: 'privado', sello: 'Privado: esta consulta NO se comparte con tu familiar de confianza' };
+    }
+    return { destino: 'ninguno', sello: '' };
   }
 
   /** Construye la Tarjeta de Semáforo (veredicto). HU-005, HU-007. */
@@ -442,6 +766,23 @@
       ]),
       crear('p', { class: 'semaforo__text', text: res.explicacion })
     );
+    if (res.avisoBanco) tarjeta.append(crear('p', { class: 'semaforo__aviso' }, [icono('gpp_maybe'), crear('strong', { text: res.avisoBanco + '.' })]));
+    if (res.marcadores && res.marcadores.length && res.nivel !== 'seguro') {
+      tarjeta.append(crear('p', { class: 'semaforo__senales' }, ['Señales encontradas: '].concat(res.marcadores.map((m) => crear('mark', { text: m })))));
+    }
+    if (res.fuente) {
+      const f = res.fuente;
+      tarjeta.append(crear('p', { class: 'semaforo__fuente' }, [
+        crear('strong', { text: 'Contrastado con ' + f.agencia + (f.ejemplo ? ' (ejemplo)' : '') + ': ' }),
+        f.url ? crear('a', { href: f.url, target: '_blank', rel: 'noopener' }, [f.titulo, crear('span', { class: 'sr-only', text: ' (se abre en otra pestaña)' })]) : f.titulo,
+        f.fecha ? ' · ' + f.fecha : ''
+      ]));
+    }
+    if (res.segundos) tarjeta.append(crear('p', { class: 'field__hint', text: 'Verificado en ' + res.segundos + ' s · Servicio activo 24/7 (demostración)' }));
+    if (res.sello) {
+      const iconoSello = { privado: 'lock', familiar: 'family_restroom', moderador: 'shield_person' }[res.destino] || 'info';
+      tarjeta.append(crear('p', { class: 'semaforo__sello' }, [icono(iconoSello), crear('span', { text: res.sello + '.' })]));
+    }
     if (op.conAudio) {
       const etiqueta = crear('span', { text: 'Escuchar explicación en voz alta' });
       const boton = crear('button', { type: 'button', class: 'btn btn--primary' }, [icono('volume_up'), etiqueta]);
@@ -727,8 +1068,9 @@
         crear('p', { class: 'mb-0', text: 'Analizando el mensaje…' })
       ]));
       anunciar(estado, 'El Bot de IA está revisando tu consulta…');
+      const pedidoEn = Date.now();
       window.setTimeout(() => {
-        const res = analizarMensaje(texto);
+        const res = verificarYRegistrar(texto, 'Bot de la web', pedidoEn);
         const tarjeta = crearTarjetaSemaforo(res, { nivelTitulo: 'h4', conAudio: true, estado: estado, etiquetaTexto: 'Respondido por el Bot de IA' });
         contenedor.replaceChildren(tarjeta);
         contenedor.removeAttribute('aria-busy');
@@ -771,9 +1113,9 @@
         crear('div', { class: 'alert-card__meta' }, [
           crear('span', { class: 'alert-card__seal' }, [icono('verified', 'icon-fill'), 'Verificado por moderadores']),
           crear('span', null, [icono('calendar_month'), crear('time', { datetime: a.fecha, text: fechaLarga(a.fecha) })]),
-          crear('span', null, [icono('groups'), crear('span', null, [crear('strong', { 'data-familias': true, text: formatearNumero(a.familias || 1) }), ' familias protegidas'])])
+          crear('span', null, [icono('groups'), crear('span', null, [crear('strong', { 'data-familias': true, text: formatearNumero(a.familias || 1) }), (a.familias || 1) === 1 ? ' familia protegida' : ' familias protegidas'])])
         ]),
-        crear('div', { class: 'alert-card__detail', id: idDetalle, hidden: true }, [crear('p', { text: a.explicacion })]),
+        crear('div', { class: 'alert-card__detail', id: idDetalle, hidden: true }, [crear('p', { text: a.explicacion })].concat((a.fuentes || []).map((f) => crear('p', null, ['Fuente: ', crear('a', { href: f.url, target: '_blank', rel: 'noopener' }, [f.entidad + ' — ' + f.titulo, crear('span', { class: 'sr-only', text: ' (se abre en otra pestaña)' })])])))),
         crear('div', { class: 'btn-group' }, [
           crear('button', { type: 'button', class: 'btn btn--secondary btn--sm', 'aria-expanded': 'false', 'aria-controls': idDetalle, 'data-expandir': true }, [icono('expand_more'), etiquetaExpandir]),
           crear('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'data-util': true }, [icono('thumb_up'), crear('span', { text: 'Me sirvió' })])
@@ -805,6 +1147,7 @@
         const contador = $('[data-familias]', util.closest('.alert-card'));
         const valor = parseInt(contador.textContent.replace(/\D/g, ''), 10) + 1;
         contador.textContent = formatearNumero(valor);
+        contador.nextSibling.textContent = ' familias protegidas';
         util.setAttribute('aria-disabled', 'true');
         $('span:last-child', util).textContent = '¡Gracias!';
         anunciar(estado, 'Gracias. Ya son ' + formatearNumero(valor) + ' familias protegidas con esta alerta.');
@@ -1288,6 +1631,7 @@
       $('#resultado-contenedor').replaceChildren(crearTarjetaSemaforo(res, { nivelTitulo: 'h2', motivos: false, notaIA: false }));
       $('#resultado-motivos').replaceChildren.apply($('#resultado-motivos'), res.motivos.map((m) => crear('li', { text: m })));
       $('#btn-bloquear').hidden = res.nivel === 'seguro';
+      $('#btn-llamar-familiar').hidden = res.nivel !== 'peligro';
       $('#btn-deshacer-bloqueo').hidden = true;
       $('#resultado-status').textContent = '';
       const btnEscuchar = $('#btn-escuchar');
@@ -1298,8 +1642,9 @@
     function resolverConIA(texto, origenContacto) {
       S.consulta.ultimoTexto = texto;
       mostrarPantalla('scr-analizando');
+      const pedidoEn = Date.now();
       animarProgreso($('#analisis-barra'), $('#analisis-relleno'), 1500, () => {
-        const res = (!texto && S.consulta.adjunto === 'propio') ? RESULTADO_IMAGEN : analizarMensaje(texto);
+        const res = (!texto && S.consulta.adjunto === 'propio') ? RESULTADO_IMAGEN : verificarYRegistrar(texto, 'App', pedidoEn);
         pintarResultado(res);
         if (origenContacto) {
           origenContacto.nivel = res.nivel;
@@ -1355,7 +1700,7 @@
         const r = respuestas.find((c) => c.id === i.consultaId);
         if (!r || r.estado !== 'respondida') return;
         i.nivel = NIVEL_VEREDICTO[r.veredicto] || 'dudoso';
-        i.respuesta = r.conclusion + (r.explicacion ? ' ' + r.explicacion : '');
+        i.respuesta = unirVeredicto(r.conclusion, r.explicacion, 400);
         i.detalle = 'Un moderador respondió';
         cambios = true;
       });
@@ -1391,15 +1736,37 @@
         deshacer.hidden = false;
         dlgBloquear._disparador = deshacer;
         cerrarDialogo(dlgBloquear);
-        anunciar($('#resultado-status'), 'Listo: borramos el mensaje y bloqueamos al remitente.');
+        const n = numeroEnTexto(S.consulta.ultimoTexto);
+        S.numeroBloqueado = n && !ListaNegra.tiene(n) ? n : null;
+        if (S.numeroBloqueado) ListaNegra.agregar(n);
+        anunciar($('#resultado-status'), n ? 'Número bloqueado. Ya estás a salvo.' : 'Remitente bloqueado. Ya estás a salvo.');
       } else {
-        const btn = $('#btn-contacto-bloquear');
-        btn.setAttribute('aria-disabled', 'true');
-        $('span:last-child', btn).textContent = 'Número bloqueado';
-        cerrarDialogo(dlgBloquear);
+        const deshacer = $('#btn-contacto-deshacer');
         if (S.notif && S.bloqueadas.indexOf(S.notif.id) < 0) { S.bloqueadas.push(S.notif.id); store.set('cc_notif_bloqueadas', S.bloqueadas); }
-        anunciar($('#contacto-status'), 'Número bloqueado. Ya no podrá escribirte.');
+        if (S.notif) ListaNegra.agregar(S.notif.remitente);
+        pintarBloqueoContacto(true);
+        dlgBloquear._disparador = deshacer;
+        cerrarDialogo(dlgBloquear);
+        anunciar($('#contacto-status'), 'Número bloqueado. Ya estás a salvo.');
       }
+    });
+
+    /* Bloqueo desde una notificación: el botón cambia y aparece "Deshacer bloqueo" (HU-015). */
+    function pintarBloqueoContacto(bloqueado) {
+      const btn = $('#btn-contacto-bloquear');
+      if (bloqueado) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+      $('span:last-child', btn).textContent = bloqueado ? 'Número bloqueado' : 'Bloquear número';
+      $('#btn-contacto-deshacer').hidden = !bloqueado;
+    }
+
+    $('#btn-contacto-deshacer').addEventListener('click', () => {
+      if (!S.notif) return;
+      S.bloqueadas = S.bloqueadas.filter((id) => id !== S.notif.id);
+      store.set('cc_notif_bloqueadas', S.bloqueadas);
+      ListaNegra.quitar(S.notif.remitente);
+      pintarBloqueoContacto(false);
+      $('#btn-contacto-bloquear').focus();
+      anunciar($('#contacto-status'), 'Deshicimos el bloqueo. El remitente puede volver a escribirte.');
     });
 
     $('#btn-deshacer-bloqueo').addEventListener('click', () => {
@@ -1407,6 +1774,7 @@
       const bloquear = $('#btn-bloquear');
       bloquear.hidden = false;
       bloquear.focus();
+      if (S.numeroBloqueado) { ListaNegra.quitar(S.numeroBloqueado); S.numeroBloqueado = null; }
       anunciar($('#resultado-status'), 'Deshicimos el bloqueo. El remitente puede volver a escribirte.');
     });
 
@@ -1474,9 +1842,7 @@
       pintarMensajeSinEnlaces($('#notif-mensaje'), n.mensaje);
       const btn = $('#btn-contacto-bloquear');
       btn.hidden = n.seguro;
-      const bloqueado = S.bloqueadas.indexOf(n.id) >= 0;
-      if (bloqueado) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
-      $('span:last-child', btn).textContent = bloqueado ? 'Número bloqueado' : 'Bloquear número';
+      pintarBloqueoContacto(S.bloqueadas.indexOf(n.id) >= 0);
       $('#contacto-status').textContent = '';
       mostrarPantalla('scr-notificacion');
     }
@@ -1574,6 +1940,12 @@
       anunciar($('#cfg-familiar-status'), 'Listo: ' + nombre + ' ahora es tu familiar de confianza.');
     });
 
+    window.addEventListener('storage', (e) => {
+      if (e.key !== 'cc_app_familiar') return;
+      S.familiar = Object.assign(S.familiar, store.get('cc_app_familiar', {}));
+      pintarFamiliar();
+    });
+
     /* --- Arranque de la app --- */
     aplicarAjustes();
     pintarFamiliar();
@@ -1597,6 +1969,30 @@
     }));
   }
 
+  /** Deja un aviso que el chat de Erna muestra al instante (HU-021, HU-029). */
+  function avisarChat(texto) {
+    const avisos = store.get('cc_chat_avisos', []);
+    avisos.push({ id: 'a' + Date.now(), texto: texto, fecha: new Date().toISOString() });
+    store.set('cc_chat_avisos', avisos.slice(-20));
+  }
+  const resumirClave = (t) => { const s = String(t || '').trim(); return s.length > 110 ? s.slice(0, 109).trim() + '…' : s; };
+
+  /** Dirección con su parte real en rojo. Es un botón que avisa y nunca abre la página (HU-026). */
+  function dominioSeguro(dominio) {
+    const raiz = analizarEnlace(dominio).raiz;
+    return crear('button', { type: 'button', class: 'dominio-btn', 'data-dominio': dominio }, [
+      dominio.slice(0, dominio.length - raiz.length), crear('strong', { class: 'dominio-raiz', text: raiz }), crear('span', { class: 'sr-only', text: ' (enlace bloqueado)' })
+    ]);
+  }
+  function senalesDominio(dominio) {
+    const e = analizarEnlace(dominio);
+    const s = ['Dirección real: ' + e.raiz];
+    if (e.imita) s.push('imita a “' + e.imita + '”');
+    if (e.extensionRara) s.push('termina en “.' + e.raiz.split('.').pop() + '”, usada en páginas falsas');
+    s.push('sin certificado comprobado (demostración)');
+    return s.join(' · ') + '. No se puede abrir.';
+  }
+
   function initPanelFamiliar() {
     mostrarUsuarioSesion('Carlos Quispe');
 
@@ -1606,26 +2002,27 @@
     let filtroRiesgo = 'financiero';
 
     function crearFicha(n) {
-      const ok = validadas.indexOf(n.id) >= 0;
+      const ok = n.espejo ? n.estado === 'protegida' : validadas.indexOf(n.id) >= 0;
       const idTitulo = 'ficha-' + n.id;
       const datos = [
         crear('dt', { text: 'Remitente' }),
         crear('dd', null, [n.remitente + ' (' + n.canal + ') ', n.noAgregado ? crear('span', { class: 'badge badge--dudoso', text: 'No agregado' }) : null]),
-        crear('dt', { text: 'Tipo de amenaza' }), crear('dd', { text: n.amenaza })
+        crear('dt', { text: 'Tipo de Amenaza' }), crear('dd', { text: n.amenaza }),
+        crear('dt', { text: 'Mensaje Clave' }), crear('dd', { text: '“' + resumirClave(n.mensajeClave || n.mensaje) + '”' })
       ];
       if (n.dominio) {
         datos.push(crear('dt', { text: 'Dominio real' }), crear('dd', null, [
-          crear('span', { class: 'link-off', text: n.dominio }),
-          crear('p', { class: 'field__hint dominio-nota', text: 'Enlace desactivado (no cliqueable). ' + (n.nota || '') })
+          dominioSeguro(n.dominio),
+          crear('p', { class: 'field__hint dominio-nota', text: senalesDominio(n.dominio) + (n.nota ? ' ' + n.nota : '') })
         ]));
       }
-      datos.push(crear('dt', { text: 'Acción sugerida' }), crear('dd', { text: n.accion }));
+      datos.push(crear('dt', { text: 'Acción Sugerida' }), crear('dd', { text: n.accion }));
       return crear('li', null, [crear('article', { class: 'ficha' + (n.riesgo === 'medio' ? ' ficha--medio' : '') + (ok ? ' ficha--ok' : ''), 'aria-labelledby': idTitulo }, [
         crear('div', { class: 'ficha__head' }, [
           crear('h3', { id: idTitulo, text: 'Ficha Ejecutiva de Incidencia · ' + n.titulo }),
           crear('span', { class: 'badge ' + (ok ? 'badge--seguro' : 'badge--dudoso') }, [icono(ok ? 'verified_user' : 'pending'), ok ? '✓ Protegido con Éxito' : 'Pendiente de validación'])
         ]),
-        crear('p', { class: 'muted', text: 'Notificación no segura detectada en el celular de Erna · ' + n.fecha + ' · ' + RIESGO_TEXTO[n.riesgo] + '.' }),
+        crear('p', { class: 'muted', text: (n.espejo ? 'Consulta de Erna por ' + n.canal + ' · ' : 'Notificación no segura detectada en el celular de Erna · ') + n.fecha + ' · ' + RIESGO_TEXTO[n.riesgo] + '.' }),
         crear('dl', { class: 'ficha-datos' }, datos),
         crear('div', { class: 'btn-group' }, [
           crear('button', { type: 'button', class: 'btn btn--lg ' + (ok ? 'btn--success' : 'btn--danger'), 'data-validar': n.id, 'aria-disabled': ok ? 'true' : null }, [
@@ -1635,10 +2032,28 @@
       ])]);
     }
 
+    /* Fichas espejo: llegan en vivo desde el chat, la app y el Bot (HU-022) */
+    function fichasEspejo() {
+      return store.get('cc_fichas_espejo', []).map((f) => ({
+        id: f.id, espejo: true, estado: f.estado, riesgo: 'financiero', seguro: false, remitente: f.remitente, canal: f.canal, amenaza: f.amenaza,
+        mensajeClave: f.mensajeClave, dominio: f.dominio, accion: f.accion, titulo: f.amenaza, fecha: fechaLarga(f.fecha), iso: f.fecha
+      }));
+    }
+
+    function pintarEspejo() {
+      const nueva = fichasEspejo().find((f) => f.estado === 'pendiente' && Date.now() - Date.parse(f.iso) < 120000);
+      $('#alerta-espejo').hidden = !nueva;
+      $('#alerta-espejo-texto').textContent = nueva ? 'ALERTA CRÍTICA ESPEJO: Se detectó un intento de estafa financiera hace unos segundos' : '';
+      const n = store.get('cc_privacidad_protegidas', 0);
+      $('#privacidad-contador').textContent = n + (n === 1 ? ' consulta cotidiana o segura fue procesada' : ' consultas cotidianas o seguras fueron procesadas') + ' en privado en el celular de Erna (0 chats expuestos)';
+      pintarFichas();
+    }
+
     function pintarFichas() {
-      const fichas = NOTIFICACIONES.filter((n) => !n.seguro && n.riesgo === filtroRiesgo);
+      const espejo = fichasEspejo();
+      const fichas = espejo.concat(NOTIFICACIONES.filter((n) => !n.seguro)).filter((n) => n.riesgo === filtroRiesgo);
       listaFichas.replaceChildren.apply(listaFichas, fichas.map(crearFicha));
-      $('#kpi-alertas').textContent = String(NOTIFICACIONES.filter((n) => !n.seguro && n.riesgo === 'financiero' && validadas.indexOf(n.id) < 0).length);
+      $('#kpi-alertas').textContent = String(NOTIFICACIONES.filter((n) => !n.seguro && n.riesgo === 'financiero' && validadas.indexOf(n.id) < 0).length + espejo.filter((f) => f.estado === 'pendiente').length);
     }
 
     $$('[data-filtro-riesgo]').forEach((b) => b.addEventListener('click', () => {
@@ -1650,17 +2065,26 @@
     }));
 
     listaFichas.addEventListener('click', (e) => {
+      if (e.target.closest('[data-dominio]')) { anunciar($('#familiar-status'), 'Por seguridad bloqueamos este enlace: no se puede abrir.'); return; }
       const b = e.target.closest('[data-validar]');
       if (!b || b.getAttribute('aria-disabled') === 'true') return;
-      validadas.push(b.dataset.validar);
-      store.set('cc_fichas_validadas', validadas);
-      pintarFichas();
+      const deEspejo = store.get('cc_fichas_espejo', []);
+      if (deEspejo.some((f) => f.id === b.dataset.validar)) {
+        deEspejo.forEach((f) => { if (f.id === b.dataset.validar) f.estado = 'protegida'; });
+        store.set('cc_fichas_espejo', deEspejo);
+      } else {
+        validadas.push(b.dataset.validar);
+        store.set('cc_fichas_validadas', validadas);
+      }
+      avisarChat(primerNombre(store.get('cc_app_familiar', { nombre: 'Carlos Quispe' }).nombre) + ' confirmó que es una estafa y validó el bloqueo. ¡Estás protegida!');
+      pintarEspejo();
       const nuevo = $('[data-validar="' + b.dataset.validar + '"]');
       if (nuevo) nuevo.focus();
-      anunciar($('#familiar-status'), 'Bloqueo validado. Erna recibió una advertencia en su celular y el remitente quedó bloqueado.');
+      anunciar($('#familiar-status'), 'Bloqueo validado. Enviamos el aviso al chat de Erna y el remitente quedó bloqueado.');
     });
-    pintarFichas();
+    pintarEspejo();
     $('#main').classList.remove('js-cargando');
+    window.addEventListener('storage', (e) => { if (['cc_fichas_espejo', 'cc_privacidad_protegidas'].indexOf(e.key) >= 0) pintarEspejo(); });
 
     // Consultas enviadas desde la app (HU-022)
     let demo = { id: 'demo', texto: 'Me llamaron del banco diciendo que hay un movimiento raro y me pidieron el código que me llegó por mensaje.', fecha: '2026-11-27T11:40:00', estado: 'pendiente' };
@@ -1759,13 +2183,27 @@
         return;
       }
       const nuevo = { nombre: nombre.value.trim(), telefono: limpiarTelefono(telefono.value), relacion: relacion.value };
+      const paso = $('#rescate-paso2');
+      $('#rescate-paso2-texto').textContent = 'Paso 2 de 2: enviamos una solicitud (simulada) a ' + nuevo.nombre + ' al +51 ' + formatearTelefono(nuevo.telefono) + '. Falta su confirmación.';
+      paso.hidden = false;
+      pendiente = nuevo;
+      $('#btn-rescate-confirmar').focus();
+    });
+    let pendiente = null;
+    $('#btn-rescate-confirmar').addEventListener('click', () => {
+      if (!pendiente) return;
+      const nuevo = pendiente;
+      pendiente = null;
       const guardados = store.get('cc_rescate', []);
       guardados.push(nuevo);
       store.set('cc_rescate', guardados);
+      store.set('cc_app_familiar', { nombre: nuevo.nombre, telefono: nuevo.telefono });
+      avisarChat(nuevo.nombre + ' aceptó y ahora es tu familiar de confianza.');
       agregarRescate(nuevo);
+      $('#rescate-paso2').hidden = true;
       form.reset();
       [nombre, telefono].forEach((c) => { delete c.dataset.tocado; c.removeAttribute('aria-invalid'); });
-      anunciar($('#rescate-status'), 'Listo: ' + nuevo.nombre + ' ahora es contacto de rescate de Erna.');
+      anunciar($('#rescate-status'), 'Listo: ' + nuevo.nombre + ' y Erna ya están vinculados. Les avisamos a los dos.');
     });
   }
 
@@ -1773,31 +2211,267 @@
      8. PANEL DEL MODERADOR
      --------------------------------------------------------------------- */
   const TAREAS = {
-    t1: { titulo: 'Cadena: “corte de agua” en Lima', tipoAlerta: 'bulo', imagen: false, salud: false },
-    t2: { titulo: 'Imagen de “bono” con el logo del Estado', tipoAlerta: 'estafa', imagen: true, salud: false },
-    t3: { titulo: 'Video de un “médico” que vende una cura para la diabetes', tipoAlerta: 'bulo', imagen: true, salud: true },
-    t4: { titulo: 'Audio de un “nieto detenido” que pide dinero', tipoAlerta: 'estafa', imagen: false, salud: false },
-    t5: { titulo: 'SMS de paquete retenido por S/ 2', tipoAlerta: 'estafa', imagen: false, salud: false },
-    t6: { titulo: 'Presentador de TV que anuncia una “inversión segura”', tipoAlerta: 'estafa', imagen: true, salud: false }
+    t1: { titulo: 'Cadena: “corte de agua” en Lima', tipoAlerta: 'bulo', medio: 'texto', salud: false },
+    t2: { titulo: 'Imagen de “bono” con el logo del Estado', tipoAlerta: 'estafa', medio: 'imagen', salud: false },
+    t3: { titulo: 'Video de un “médico” que vende una cura para la diabetes', tipoAlerta: 'bulo', medio: 'video', salud: true },
+    t4: { titulo: 'Audio de un “nieto detenido” que pide dinero', tipoAlerta: 'estafa', medio: 'audio', salud: false },
+    t5: { titulo: 'SMS de paquete retenido por S/ 2', tipoAlerta: 'estafa', medio: 'texto', salud: false },
+    t6: { titulo: 'Presentador de TV que anuncia una “inversión segura”', tipoAlerta: 'estafa', medio: 'video', salud: false }
   };
 
+  /* Fotogramas de ejemplo: segundo y lo que el moderador debe mirar (HU-033). */
   const FOTOGRAMAS = {
-    1: '00:02 · Rostro estable. No hay señales raras en este fotograma.',
-    2: '00:07 · Los labios no coinciden con la voz: posible video manipulado.',
-    3: '00:12 · Aparece un producto sin registro sanitario visible.',
-    4: '00:18 · Pantalla final con un número para “comprar ya”: táctica de urgencia.'
+    t2: [{ seg: null, etiqueta: 'Logo borroso y página que no es gob.pe', rotulo: 'BONO S/ 700' }],
+    t3: [
+      { seg: 2, etiqueta: 'Rostro: sin señales raras' },
+      { seg: 7, etiqueta: 'Rostro: los labios no siguen la voz', boca: true },
+      { seg: 12, etiqueta: 'Producto: no se ve registro sanitario', producto: true },
+      { seg: 18, etiqueta: 'Rótulo: promete curar en 7 días', rotulo: 'CURA EN 7 DÍAS' },
+      { seg: 24, etiqueta: 'Rostro: el borde cambia de forma', borde: true },
+      { seg: 31, etiqueta: 'Rótulo: presiona para comprar ya', rotulo: 'LLAMA YA', final: true }
+    ],
+    t6: [
+      { seg: 3, etiqueta: 'Rostro: presentador de frente' },
+      { seg: 9, etiqueta: 'Rostro: casi no parpadea', borde: true },
+      { seg: 15, etiqueta: 'Rótulo: promete ganar dinero fácil', rotulo: 'GANA S/ 500 AL DÍA' },
+      { seg: 22, etiqueta: 'Rostro: la boca se ve borrosa', boca: true },
+      { seg: 30, etiqueta: 'Logo: no es el del canal', producto: true },
+      { seg: 38, etiqueta: 'Rótulo: pide escribir por WhatsApp', rotulo: 'ESCRÍBENOS', final: true }
+    ]
   };
+
+  /* Coincidencias de ejemplo de la búsqueda inversa (HU-034). */
+  const BUSQUEDAS = {
+    t2: [
+      { fecha: '2024-05-10', sitio: 'Red social (ejemplo)', nota: 'La misma imagen con otro monto.' },
+      { fecha: '2021-09-22', sitio: 'Página de noticias (ejemplo)', nota: 'Primera vez que apareció. Ya la habían desmentido.' }
+    ],
+    t3: [
+      { fecha: '2026-11-20', sitio: 'Grupo público de Facebook (ejemplo)', nota: 'Es la versión que hoy se reenvía.' },
+      { fecha: '2019-03-14', sitio: 'Canal de noticias de otro país (ejemplo)', nota: 'Video original: hablaba de deporte, no de salud.' },
+      { fecha: '2023-08-02', sitio: 'Página de videos (ejemplo)', nota: 'Le cambiaron la voz y agregaron el producto.' }
+    ],
+    t6: [
+      { fecha: '2025-06-18', sitio: 'Anuncio en red social (ejemplo)', nota: 'Le agregaron la promesa de ganar dinero.' },
+      { fecha: '2022-01-30', sitio: 'Noticiero de televisión (ejemplo)', nota: 'Video original: daba el reporte del clima.' }
+    ]
+  };
+  const SIN_COINCIDENCIAS = { t3: [4], t6: [2] };
+
+  /** Coincidencias de un fotograma, de la más antigua a la más reciente. Vacío = contenido inédito. */
+  function busquedaInversa(caso, indice) {
+    if (!BUSQUEDAS[caso] || (SIN_COINCIDENCIAS[caso] || []).indexOf(indice) >= 0) return [];
+    return BUSQUEDAS[caso].slice().sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+  }
+
+  /* Avisos reales, con enlace revisado el 2 de diciembre de 2026 (HU-036). */
+  const ALERTAS_SALUD = [
+    { entidad: 'Digemid', titulo: 'Digemid y Policía intervienen a supuesto médico que prometía curar diabetes, cáncer y sida', fecha: '14 de octubre de 2012',
+      url: 'https://www.gob.pe/institucion/minsa/noticias/34780-digemid-y-policia-intervienen-a-supuesto-medico-que-prometia-curar-diabetes-cancer-y-sida' },
+    { entidad: 'Minsa', titulo: 'Población debe verificar que productos naturales cuenten con registro sanitario', fecha: '27 de setiembre de 2012',
+      url: 'https://www.gob.pe/institucion/minsa/noticias/68246-poblacion-debe-verificar-que-productos-naturales-cuenten-con-registro-sanitario-sino-podrian-ser-daninas' },
+    { entidad: 'EsSalud', titulo: 'EsSalud alerta que automedicación pone en riesgo los riñones', fecha: '24 de setiembre de 2026',
+      url: 'https://www.gob.pe/institucion/essalud/noticias/1448781-essalud-alerta-que-automedicacion-pone-en-riesgo-los-rinones' }
+  ];
+
+  const MEDICOS_EJEMPLO = [
+    { nombre: 'Luis Pérez', habilitado: true },
+    { nombre: 'Carlos Méndez', habilitado: false }
+  ];
+
+  /** Busca un médico entre los nombres de ejemplo. De un nombre real no afirma nada. */
+  function buscarMedico(texto) {
+    const n = normalizar(texto).replace(/\b(dr|dra|doctor|doctora)\b\.?/g, ' ').replace(/[^a-zñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!n) return { estado: 'vacio' };
+    const m = MEDICOS_EJEMPLO.find((x) => normalizar(x.nombre) === n);
+    if (!m) return { estado: 'no-esta' };
+    return { estado: m.habilitado ? 'habilitado' : 'no-registrado', nombre: m.nombre };
+  }
 
   const JERGAS = [
-    { re: /\bphishing\b/gi, termino: 'phishing', sencillo: 'engaño para robar tus datos' },
-    { re: /\bmalware\b/gi, termino: 'malware', sencillo: 'programa dañino' },
-    { re: /\bdeep\s?fakes?\b/gi, termino: 'deepfake', sencillo: 'video o audio falso hecho por computadora' },
-    { re: /\burls?\b/gi, termino: 'URL', sencillo: 'dirección de la página' }
+    { re: /\bphishings?\b/gi, termino: 'phishing', sencillo: 'engaño para robar tus datos', plural: 'engaños para robar tus datos' },
+    { re: /\bdeep[\s-]?fakes?\b/gi, termino: 'deepfake', sencillo: 'video falso', plural: 'videos falsos' },
+    { re: /\bmalwares?\b/gi, termino: 'malware', sencillo: 'programa dañino', plural: 'programas dañinos' },
+    { re: /\btroyanos?\b/gi, termino: 'troyano', sencillo: 'programa espía', plural: 'programas espía' },
+    { re: /\balgoritmos?\b/gi, termino: 'algoritmo', sencillo: 'programa', plural: 'programas' },
+    { re: /\burls?\b/gi, termino: 'URL', sencillo: 'página web', plural: 'páginas web' }
   ];
+  const TEXTO_TECNICO = 'Esto es un phishing. Usa un deepfake. Trae un malware. El algoritmo te lleva a una URL falsa.';
 
   /** Devuelve las jergas técnicas presentes en el texto. HU-042. */
   function detectarJergas(texto) {
-    return JERGAS.filter((j) => { j.re.lastIndex = 0; return j.re.test(texto); });
+    return JERGAS.filter((j) => { j.re.lastIndex = 0; return j.re.test(String(texto || '')); });
+  }
+
+  /** Cambia las jergas por palabras sencillas (todas, o solo la que se indica). HU-042. */
+  function cambiarJergas(texto, termino) {
+    let salida = String(texto || '');
+    JERGAS.filter((j) => !termino || j.termino === termino).forEach((j) => {
+      salida = salida.replace(j.re, (hallado, lugar, todo) => {
+        const nueva = /s$/i.test(hallado) ? j.plural : j.sencillo;
+        const iniciaFrase = /(^|[.!?¡¿:]\s*)$/.test(todo.slice(0, lugar)) && /^[A-ZÁÉÍÓÚ]/.test(hallado);
+        return iniciaFrase ? nueva.charAt(0).toUpperCase() + nueva.slice(1) : nueva;
+      });
+    });
+    return salida;
+  }
+
+  /** Parte el texto en trozos; los que son jerga llevan su término (para subrayarlos). */
+  function partirPorJergas(texto) {
+    const re = new RegExp(JERGAS.map((j) => j.re.source).join('|'), 'gi');
+    const trozos = [];
+    let fin = 0;
+    let m;
+    while ((m = re.exec(texto))) {
+      if (m.index > fin) trozos.push({ texto: texto.slice(fin, m.index), jerga: false });
+      trozos.push({ texto: m[0], jerga: true });
+      fin = m.index + m[0].length;
+    }
+    if (fin < texto.length) trozos.push({ texto: texto.slice(fin), jerga: false });
+    return trozos;
+  }
+
+  /** Sílabas de una palabra en español: cuenta vocales y separa los hiatos. */
+  function contarSilabas(palabra) {
+    const p = String(palabra || '').toLowerCase().replace(/y$/, 'i');
+    const grupos = p.match(/[aeiouáéíóúü]+/g) || [];
+    const fuerte = (c) => 'aeoáéó'.indexOf(c) >= 0;
+    const tilde = (c) => 'íú'.indexOf(c) >= 0;
+    const total = grupos.reduce((suma, g) => {
+      let n = 1;
+      for (let i = 1; i < g.length; i += 1) {
+        const a = g[i - 1];
+        const b = g[i];
+        if ((fuerte(a) && fuerte(b)) || (tilde(a) && fuerte(b)) || (fuerte(a) && tilde(b))) n += 1;
+      }
+      return suma + n;
+    }, 0);
+    return Math.max(1, total);
+  }
+
+  /** Índice de lectura fácil Flesch-Szigriszt, de 0 a 100. HU-042. */
+  function indiceLegibilidad(texto) {
+    const t = String(texto || '');
+    const palabras = t.match(/[a-záéíóúüñ0-9]+/gi) || [];
+    if (!palabras.length) return 0;
+    const frases = t.split(/[.!?…\n]+/).filter((f) => /[a-záéíóúüñ0-9]/i.test(f)).length || 1;
+    const silabas = palabras.reduce((s, p) => s + contarSilabas(p), 0);
+    const indice = 206.835 - 62.3 * (silabas / palabras.length) - palabras.length / frases;
+    return Math.round(Math.min(100, Math.max(0, indice)) * 10) / 10;
+  }
+
+  /** Segundos donde se toma cada fotograma: de 6 a 8, repartidos por todo el video. HU-033. */
+  function momentosDeVideo(duracion) {
+    if (!(duracion > 0) || !isFinite(duracion)) return [];
+    const n = duracion < 20 ? 6 : (duracion < 60 ? 7 : 8);
+    return Array.from({ length: n }, (x, i) => ((i + 0.5) * duracion) / n);
+  }
+
+  const minutoSegundo = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  /** Nombre de un fotograma: su segundo (con décimas si el video es corto). */
+  const nombreFotograma = (f) => (f.seg === null ? 'Imagen del caso' : minutoSegundo(f.seg) + (f.corto ? ',' + Math.floor((f.seg * 10) % 10) : ''));
+
+  /** Dibuja un fotograma de ejemplo. No usa fotos de personas reales. */
+  function dibujarFotograma(datos, caso) {
+    const c = crear('canvas', { width: '1280', height: '720' });
+    const x = c.getContext('2d');
+    const caja = (color, a, b, ancho, alto) => { x.fillStyle = color; x.fillRect(a, b, ancho, alto); };
+    const ovalo = (color, a, b, rx, ry) => { x.fillStyle = color; x.beginPath(); x.ellipse(a, b, rx, ry, 0, 0, Math.PI * 2); x.fill(); };
+    caja(caso === 't6' ? '#163B66' : '#1E3A5F', 0, 0, 1280, 720);
+    if (caso === 't2' || datos.final) {
+      caja('#FFFFFF', 160, 150, 960, 420);
+      caja('#0F2A4A', 160, 150, 960, 90);
+      ovalo('#B78103', 220, 195, 30, 30);
+    } else {
+      caja(caso === 't6' ? '#0F2A4A' : '#2C5282', 80, 70, 420, 320);
+      ovalo('#E2E8F0', 640, 640, 250, 210);
+      ovalo(datos.borde ? '#D9BC9C' : '#E2C7A9', datos.borde ? 660 : 640, 320, datos.borde ? 150 : 130, 160);
+      ovalo('#1E293B', 590, 290, 14, 14);
+      ovalo('#1E293B', 690, 290, 14, 14);
+      if (datos.boca) ovalo('#7A3E2B', 662, 400, 52, 30); else caja('#7A3E2B', 600, 392, 80, 14);
+    }
+    if (datos.producto) { caja('#FFFFFF', 880, 240, 240, 330); caja('#C62828', 910, 290, 180, 40); caja('#64748B', 910, 360, 180, 18); }
+    if (datos.rotulo) {
+      const sobreBlanco = datos.final || caso === 't2';
+      if (!sobreBlanco) caja('#C62828', 0, 560, 1280, 120);
+      x.fillStyle = sobreBlanco ? '#0F2A4A' : '#FFFFFF';
+      x.font = '700 72px Inter, Arial, sans-serif';
+      x.textAlign = 'center';
+      x.fillText(datos.rotulo, 640, sobreBlanco ? 420 : 645);
+    }
+    x.fillStyle = '#FFFFFF';
+    x.font = '600 34px Inter, Arial, sans-serif';
+    x.textAlign = 'left';
+    x.fillText('EJEMPLO' + (datos.seg === null ? '' : ' · ' + minutoSegundo(datos.seg)), 30, 52);
+    return c;
+  }
+
+  /** Espera un evento del video; falla si hay error o si se demora. */
+  function esperarVideo(video, evento, limite) {
+    return new Promise((bien, mal) => {
+      const reloj = window.setTimeout(() => terminar(mal, new Error('lento')), Math.max(1, limite));
+      const ok = () => terminar(bien);
+      const error = () => terminar(mal, new Error('danado'));
+      function terminar(fn, valor) {
+        window.clearTimeout(reloj);
+        video.removeEventListener(evento, ok);
+        video.removeEventListener('error', error);
+        fn(valor);
+      }
+      video.addEventListener(evento, ok);
+      video.addEventListener('error', error);
+    });
+  }
+
+  /** Saca fotogramas de un video de la computadora, en 10 s como máximo. Nada sale del navegador. HU-033. */
+  async function extraerDeArchivo(archivo, avance) {
+    if (!/\.(mp4|webm)$/i.test(archivo.name)) throw new Error('tipo');
+    if (!archivo.size) throw new Error('danado');
+    const fin = Date.now() + 10000;
+    const queda = () => fin - Date.now();
+    const video = crear('video', { preload: 'auto', playsinline: true });
+    const direccion = URL.createObjectURL(archivo);
+    video.muted = true;
+    try {
+      const listo = esperarVideo(video, 'loadeddata', queda());
+      video.src = direccion;
+      await listo;
+      if (!isFinite(video.duration)) { // algunos .webm no traen la duración: se averigua yendo al final
+        const alFinal = esperarVideo(video, 'seeked', queda());
+        video.currentTime = 1e7;
+        await alFinal;
+      }
+      const momentos = momentosDeVideo(isFinite(video.duration) ? video.duration : video.currentTime);
+      if (!momentos.length || !video.videoWidth) throw new Error('danado');
+      const escala = Math.min(1, 1280 / video.videoWidth);
+      const salida = [];
+      for (let i = 0; i < momentos.length; i += 1) {
+        const llego = esperarVideo(video, 'seeked', queda());
+        video.currentTime = momentos[i];
+        await llego;
+        const c = crear('canvas', { width: String(Math.round(video.videoWidth * escala)), height: String(Math.round(video.videoHeight * escala)) });
+        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        salida.push({ canvas: c, seg: momentos[i], corto: video.duration < 20, etiqueta: 'Fotograma ' + (i + 1) + ' de ' + momentos.length });
+        avance((i + 1) / momentos.length);
+      }
+      return salida;
+    } finally {
+      video.removeAttribute('src');
+      URL.revokeObjectURL(direccion);
+    }
+  }
+
+  function descargarFotograma(f) {
+    f.canvas.toBlob((blob) => {
+      if (!blob) return;
+      const direccion = URL.createObjectURL(blob);
+      const a = crear('a', { href: direccion, download: 'fotograma-' + nombreFotograma(f).replace(/[^0-9a-z]+/gi, '-').toLowerCase() + '.png' });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(direccion), 2000);
+    }, 'image/png');
   }
 
   /* Consulta de ejemplo que llega desde la app aunque aún no se haya enviado ninguna. */
@@ -1806,88 +2480,137 @@
     texto: 'Me escribieron que gané un sorteo de una tienda y que debo pagar S/ 15 por el envío del premio. ¿Es real?'
   };
 
+  /* Reservas compartidas entre pestañas: evitan que dos moderadores revisen lo mismo (HU-038). */
+  const CLAVE_RESERVAS = 'cc_reservas_mod';
+  const MiReserva = {
+    leer() { try { return JSON.parse(window.sessionStorage.getItem('cc_mi_reserva')); } catch (e) { return null; } },
+    guardar(r) { try { if (r) window.sessionStorage.setItem('cc_mi_reserva', JSON.stringify(r)); else window.sessionStorage.removeItem('cc_mi_reserva'); } catch (e) { /* sin almacenamiento */ } }
+  };
+  function reservasVigentes() {
+    const r = store.get(CLAVE_RESERVAS, {});
+    Object.keys(r).forEach((id) => { if (!r[id] || r[id].fin <= Date.now()) delete r[id]; });
+    return r;
+  }
+
   function initPanelModerador() {
     mostrarUsuarioSesion('Ana Torres');
+    const PESTANA = 'p' + Date.now() + Math.random();
     const estadoCola = $('#cola-status');
     const estadoReserva = $('#reserva-status');
     const resueltas = {};
     let reserva = null;
     let timer = null;
+    let filtro = 'todos';
+    let fotogramas = [];
+    let turno = 0; // cambia al soltar un caso o pedir otra extracción: descarta las que quedaron a medias
 
-    // Consultas que el adulto mayor envió desde la app con "Consultar a un moderador"
-    const consultasApp = store.get('cc_consultas_moderador', []).filter((c) => c.estado === 'pendiente').reverse().concat([CONSULTA_MOD_DEMO]);
-    consultasApp.slice().reverse().forEach((c) => {
+    /* ---------- Cola (HU-037) ---------- */
+    // Consultas enviadas desde la app y rumores sin confirmar del verificador
+    function agregarConsulta(c) {
       const id = 'c' + c.id;
-      TAREAS[id] = { titulo: 'Consulta de Erna: ' + resumir(c.texto), tipoAlerta: 'consulta', imagen: false, salud: false, consulta: c };
+      if (TAREAS[id]) return false;
+      TAREAS[id] = { titulo: (c.anonima ? 'Rumor sin confirmar: ' : 'Consulta de Erna: ') + resumir(c.texto), tipoAlerta: c.anonima ? 'bulo' : 'consulta', medio: 'texto', salud: false, consulta: c };
       $('#lista-tareas').prepend(crear('li', { 'data-min': '5' }, [
         crear('article', { class: 'task-card task-card--consulta', id: 'tarea-' + id }, [
           crear('span', { class: 'task-card__icon' }, [icono('elderly')]),
           crear('div', null, [
-            crear('h3', { text: 'Consulta de Erna desde la app' }),
+            crear('h3', { text: c.anonima ? 'Rumor sin confirmar' : 'Consulta de Erna desde la app' }),
             crear('p', { text: '“' + c.texto + '”' }),
             crear('div', { class: 'task-card__tags' }, [
               crear('span', { class: 'badge badge--info', text: '5 min' }),
-              crear('span', { class: 'badge badge--dudoso', text: 'Consulta del adulto mayor' })
+              crear('span', { class: 'badge badge--neutral', text: 'Viralidad: sin medir' }),
+              crear('span', { class: 'badge badge--neutral', text: c.anonima ? 'Tema: rumor' : 'Tema: consulta' }),
+              crear('span', { class: 'badge badge--dudoso', text: c.anonima ? 'Enviado por el verificador, sin nombre' : 'Consulta del adulto mayor' })
             ])
           ]),
-          crear('button', { type: 'button', class: 'btn btn--primary', 'data-aceptar': id, text: 'Aceptar Caso' })
+          crear('button', { type: 'button', class: 'btn btn--primary btn--aceptar', 'data-aceptar': id, text: 'Aceptar Caso' })
         ])
       ]));
-    });
+      return true;
+    }
 
-    // Filtros por duración (HU-037)
-    $$('[data-filtro-min]').forEach((b) => b.addEventListener('click', () => {
-      const f = b.dataset.filtroMin;
-      $$('[data-filtro-min]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    function cargarConsultas() {
+      return store.get('cc_consultas_moderador', []).filter((c) => c.estado === 'pendiente').map(agregarConsulta).filter(Boolean).length;
+    }
+
+    function aplicarFiltro() {
       let visibles = 0;
       $$('#lista-tareas > li').forEach((li) => {
-        li.hidden = f !== 'todos' && li.dataset.min !== f;
+        li.hidden = filtro !== 'todos' && li.dataset.min !== filtro;
         if (!li.hidden) visibles += 1;
       });
       $('#tareas-vacio').hidden = visibles > 0;
-      anunciar(estadoCola, 'Mostrando ' + visibles + (visibles === 1 ? ' micro-tarea' : ' micro-tareas') + (f === 'todos' ? '.' : ' de ' + f + ' minutos.'));
-    }));
-
-    // Reserva temporal con temporizador de 20 minutos (HU-038)
-    function formatear(ms) {
-      const total = Math.ceil(ms / 1000);
-      const m = Math.floor(total / 60);
-      const s = total % 60;
-      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      return visibles;
     }
 
+    agregarConsulta(CONSULTA_MOD_DEMO);
+    cargarConsultas();
+
+    $$('[data-filtro-min]').forEach((b) => b.addEventListener('click', () => {
+      filtro = b.dataset.filtroMin;
+      $$('[data-filtro-min]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const n = aplicarFiltro();
+      anunciar(estadoCola, 'Mostrando ' + n + (n === 1 ? ' caso' : ' casos') + (filtro === 'todos' ? '.' : ' de ' + filtro + ' minutos.'));
+    }));
+
+    /* ---------- Guía de 3 pasos ---------- */
+    function pintarPaso() {
+      const paso = !reserva ? '1' : (conclusion.value.trim() || explicacion.value.trim() ? '3' : '2');
+      $$('[data-paso]').forEach((li) => {
+        if (li.dataset.paso === paso) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+    }
+
+    /* ---------- Reserva de 20 minutos (HU-038) ---------- */
     const AVISOS = { 600: 'Quedan 10 minutos para este caso.', 300: 'Quedan 5 minutos para este caso.', 60: 'Queda 1 minuto para este caso.' };
 
     function tic() {
-      const restante = Math.max(0, reserva.fin - Date.now());
-      const seg = Math.ceil(restante / 1000);
+      const seg = Math.ceil(Math.max(0, reserva.fin - Date.now()) / 1000);
       const reloj = $('#reserva-timer');
-      reloj.textContent = formatear(restante);
+      reloj.textContent = minutoSegundo(seg);
       reloj.classList.toggle('timer--low', seg <= 300);
       if (AVISOS[seg] && reserva.ultimoAviso !== seg) { reserva.ultimoAviso = seg; anunciar(estadoReserva, AVISOS[seg]); }
-      if (restante <= 0) liberar('Se acabó el tiempo. El caso volvió a la cola.');
+      if (seg <= 0) liberar('Se acabó el tiempo. El caso volvió a la cola.');
     }
 
     function botonDe(id) { return $('[data-aceptar="' + id + '"]'); }
 
-    function reservar(id) {
-      reserva = { id: id, fin: Date.now() + 20 * 60 * 1000, ultimoAviso: null };
-      const t = TAREAS[id];
-      $('#tarea-' + id).classList.add('task-card--reservada');
+    function pintarBoton(id) {
       const b = botonDe(id);
-      b.textContent = 'Reservado por ti';
-      b.setAttribute('aria-disabled', 'true');
+      if (!b) return;
+      const otra = reservasVigentes()[id];
+      const mia = reserva && reserva.id === id;
+      const ajena = !mia && otra && otra.pestana !== PESTANA;
+      b.textContent = resueltas[id] ? 'Resuelto ✓' : (mia ? 'Reservado por ti' : (ajena ? 'Lo revisa otro moderador' : 'Aceptar Caso'));
+      if (resueltas[id] || mia || ajena) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      $('#tarea-' + id).classList.toggle('task-card--reservada', !!mia);
+      $('#tarea-' + id).classList.toggle('task-card--resuelta', !!resueltas[id]);
+    }
+    function pintarBotones() { Object.keys(TAREAS).forEach(pintarBoton); }
+
+    function anotarReserva(id, datos) {
+      const r = reservasVigentes();
+      if (datos) r[id] = datos; else if (r[id] && r[id].pestana === PESTANA) delete r[id];
+      store.set(CLAVE_RESERVAS, r);
+    }
+
+    function reservar(id, fin) {
+      const t = TAREAS[id];
+      reserva = { id: id, fin: fin || Date.now() + 20 * 60 * 1000, ultimoAviso: null };
+      anotarReserva(id, { fin: reserva.fin, pestana: PESTANA });
+      MiReserva.guardar({ id: id, fin: reserva.fin });
+      pintarBotones();
       $('#reserva-vacia').hidden = true;
       $('#reserva-activa').hidden = false;
       $('#reserva-titulo').textContent = t.titulo;
       $('#tools-vacio').hidden = true;
       $('#tools-activas').hidden = false;
-      $('.frames').hidden = !t.imagen;
-      $('#frame-resultado').textContent = t.imagen ? 'Elige un fotograma para revisarlo.' : 'Este caso no tiene imágenes: revisa el texto o el audio.';
-      $$('.frame-btn').forEach((f) => f.setAttribute('aria-pressed', 'false'));
-      $('#busqueda-resultado').replaceChildren();
-      pintarSugerencias(t);
+      $('#tools-video').hidden = t.medio !== 'video';
+      $('#tools-sin-imagen').hidden = t.medio === 'video' || t.medio === 'imagen';
+      ponerFotogramas(t.medio === 'imagen' ? deEjemplo(id) : []);
+      pintarAlertasSalud(t.salud);
       $('#ver-caso').value = t.titulo;
+      pintarPaso();
       tic();
       timer = window.setInterval(tic, 1000);
       anunciar(estadoReserva, 'Caso reservado por 20 minutos: ' + t.titulo + '.');
@@ -1897,16 +2620,23 @@
       if (!reserva) return;
       window.clearInterval(timer);
       timer = null;
+      turno += 1;
       const id = reserva.id;
       reserva = null;
-      $('#tarea-' + id).classList.remove('task-card--reservada');
-      const b = botonDe(id);
-      if (!resueltas[id]) { b.textContent = 'Aceptar Caso'; b.removeAttribute('aria-disabled'); }
+      anotarReserva(id, null);
+      MiReserva.guardar(null);
+      pintarBotones();
       $('#reserva-activa').hidden = true;
       $('#reserva-vacia').hidden = false;
       $('#tools-activas').hidden = true;
       $('#tools-vacio').hidden = false;
+      progreso.hidden = true;
+      campoVideo.value = '';
+      marcarCampo(campoVideo, $('#video-error'), '');
+      ponerFotogramas([]);
+      pintarAlertasSalud(false);
       $('#ver-caso').value = 'Acepta un caso de la cola';
+      pintarPaso();
       if (mensaje) anunciar(estadoReserva, mensaje);
     }
 
@@ -1914,115 +2644,357 @@
       const b = e.target.closest('[data-aceptar]');
       if (!b) return;
       const id = b.dataset.aceptar;
+      const otra = reservasVigentes()[id];
       if (resueltas[id]) { anunciar(estadoCola, 'Este caso ya fue resuelto.'); return; }
       if (reserva && reserva.id === id) { anunciar(estadoCola, 'Este caso ya está reservado para ti.'); return; }
+      if (otra && otra.pestana !== PESTANA) { pintarBotones(); anunciar(estadoCola, 'Otro moderador está revisando este caso.'); return; }
       if (reserva) { anunciar(estadoCola, 'Ya tienes un caso reservado. Termínalo o libéralo antes de aceptar otro.'); return; }
       reservar(id);
     });
     $('#btn-liberar').addEventListener('click', () => { liberar('Liberaste el caso. Volvió a la cola.'); $('#reserva-title').setAttribute('tabindex', '-1'); $('#reserva-title').focus(); });
-
-    // Herramientas multimodales (HU-033, HU-034, HU-036)
-    $$('.frame-btn').forEach((b) => b.addEventListener('click', () => {
-      $$('.frame-btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $('#frame-resultado').textContent = FOTOGRAMAS[b.dataset.frame];
-    }));
-
-    $('#btn-busqueda').addEventListener('click', () => {
-      if (!reserva) return;
-      const caja = $('#busqueda-resultado');
-      caja.replaceChildren(crear('p', { class: 'mb-0', text: 'Buscando la imagen original…' }));
-      window.setTimeout(() => {
-        const t = TAREAS[reserva ? reserva.id : 't1'];
-        const texto = t.imagen
-          ? 'Encontramos la imagen original: se publicó en 2019 en un medio de otro país y no tiene relación con este caso. Fue reutilizada para engañar.'
-          : 'Este caso no tiene imágenes. Su texto coincide con una cadena que ya fue desmentida antes.';
-        caja.replaceChildren(crear('div', { class: 'callout' }, [icono('image_search'), crear('p', { text: texto })]));
-      }, 900);
+    $$('[data-cerrar-sesion]').forEach((b) => b.addEventListener('click', () => liberar('')));
+    // Al salir de la página el caso queda libre para otros; al volver en la misma pestaña se recupera.
+    window.addEventListener('pagehide', () => { if (reserva) anotarReserva(reserva.id, null); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted && reserva) anotarReserva(reserva.id, { fin: reserva.fin, pestana: PESTANA }); });
+    window.addEventListener('storage', (e) => {
+      if (e.key === CLAVE_RESERVAS || e.key === null) pintarBotones();
+      if (e.key === 'cc_consultas_moderador' && cargarConsultas()) {
+        aplicarFiltro();
+        anunciar(estadoCola, 'Llegó un caso nuevo a la cola.');
+      }
     });
 
-    function pintarSugerencias(t) {
-      const caja = $('#sugerencias-salud');
-      if (t.salud) {
-        caja.replaceChildren(crear('div', { class: 'callout callout--warning' }, [icono('medical_information'), crear('div', null, [
-          crear('p', null, [crear('strong', { text: 'Minsa: ' }), 'no existen “curas milagrosas” para la diabetes; el tratamiento lo indica un médico.']),
-          crear('p', null, [crear('strong', { text: 'Digemid: ' }), 'verifica el registro sanitario del producto en el buscador oficial antes de mencionarlo.'])
-        ])]));
-      } else {
-        caja.replaceChildren(crear('p', { class: 'muted mb-0', text: 'Este caso no trata temas de salud: no requiere fuentes del Minsa ni de la Digemid.' }));
-      }
+    /* ---------- Fotogramas (HU-033) ---------- */
+    const progreso = $('#frames-progreso');
+    const relleno = $('#frames-progreso-relleno');
+    const estadoFrames = $('#frames-status');
+    const campoVideo = $('#video-archivo');
+
+    function deEjemplo(caso) {
+      return (FOTOGRAMAS[caso] || []).map((f, i) => ({ canvas: dibujarFotograma(f, caso), seg: f.seg, etiqueta: f.etiqueta, caso: caso, indice: i }));
     }
 
-    // Editor pedagógico con detector de jergas en vivo (HU-041, HU-042)
+    function ponerFotogramas(lista) {
+      fotogramas = lista;
+      const ul = $('#frames-lista');
+      ul.hidden = !lista.length;
+      ul.replaceChildren.apply(ul, lista.map((f, i) => {
+        const nombre = nombreFotograma(f);
+        f.canvas.setAttribute('role', 'img');
+        f.canvas.setAttribute('aria-label', nombre + '. ' + f.etiqueta);
+        const boton = (accion, ic, texto) => crear('button', { type: 'button', class: 'btn btn--secondary btn--sm btn--block', 'data-frame-accion': accion, 'data-frame': String(i) },
+          [icono(ic), crear('span', null, [texto, crear('span', { class: 'sr-only', text: ': ' + nombre })])]);
+        return crear('li', { class: 'frame' }, [
+          f.canvas,
+          crear('p', { class: 'frame__texto' }, [crear('strong', { text: nombre }), ' · ' + f.etiqueta]),
+          crear('div', { class: 'frame__botones' }, [boton('ampliar', 'zoom_in', 'Ampliar HD'), boton('descargar', 'download', 'Descargar'), boton('buscar', 'image_search', 'Búsqueda Inversa')])
+        ]);
+      }));
+    }
+
+    function mostrarAvance(parte) {
+      const pct = Math.round(parte * 100);
+      relleno.style.width = pct + '%';
+      progreso.setAttribute('aria-valuenow', String(pct));
+    }
+
+    $('#btn-extraer').addEventListener('click', () => {
+      if (!reserva) return;
+      turno += 1;
+      const mio = turno;
+      const caso = reserva.id;
+      ponerFotogramas([]);
+      progreso.hidden = false;
+      anunciar(estadoFrames, 'Extrayendo fotogramas…');
+      animarProgreso(progreso, relleno, 900, () => {
+        if (mio !== turno) return;
+        progreso.hidden = true;
+        ponerFotogramas(deEjemplo(caso));
+        anunciar(estadoFrames, 'Listo: ' + fotogramas.length + ' fotogramas del video de ejemplo.');
+      });
+    });
+
+    const ERRORES_VIDEO = {
+      tipo: 'Elige un video que termine en .mp4 o .webm.',
+      danado: 'No pudimos abrir este video. Puede estar dañado: prueba con otro.',
+      lento: 'Este video demora mucho. Prueba con uno más corto.'
+    };
+    campoVideo.addEventListener('change', () => {
+      const archivo = campoVideo.files[0];
+      if (!archivo) return;
+      turno += 1;
+      const mio = turno;
+      marcarCampo(campoVideo, $('#video-error'), '');
+      ponerFotogramas([]);
+      mostrarAvance(0);
+      progreso.hidden = false;
+      anunciar(estadoFrames, 'Extrayendo fotogramas de tu video…');
+      extraerDeArchivo(archivo, (p) => { if (mio === turno) mostrarAvance(p); }).then((lista) => {
+        if (mio !== turno) return;
+        ponerFotogramas(lista.map((f, i) => Object.assign(f, { caso: 'propio', indice: i })));
+        anunciar(estadoFrames, 'Listo: ' + lista.length + ' fotogramas de tu video.');
+      }).catch((e) => {
+        if (mio !== turno) return;
+        marcarCampo(campoVideo, $('#video-error'), ERRORES_VIDEO[e.message] || ERRORES_VIDEO.danado);
+        anunciar(estadoFrames, 'No se pudieron sacar fotogramas.');
+      }).then(() => { if (mio === turno) progreso.hidden = true; });
+    });
+
+    /* Lupa */
+    const dlgFoto = $('#dlg-fotograma');
+    let zoom = 1;
+    let enLupa = null;
+    function ponerZoom(z) {
+      zoom = Math.min(4, Math.max(1, z));
+      const c = $('#lupa canvas');
+      if (c) c.style.width = (zoom * 100) + '%';
+      $('#lupa-nivel').textContent = zoom + '×';
+    }
+    function copiar(canvas, ancho) {
+      const alto = Math.round((canvas.height / canvas.width) * ancho);
+      const c = crear('canvas', { width: String(ancho), height: String(alto), role: 'img', 'aria-label': canvas.getAttribute('aria-label') });
+      c.getContext('2d').drawImage(canvas, 0, 0, ancho, alto);
+      return c;
+    }
+    $('#btn-acercar').addEventListener('click', () => ponerZoom(zoom + 1));
+    $('#btn-alejar').addEventListener('click', () => ponerZoom(zoom - 1));
+    $('#btn-lupa-descargar').addEventListener('click', () => { if (enLupa) descargarFotograma(enLupa); });
+
+    /* ---------- Búsqueda inversa en la barra lateral (HU-034) ---------- */
+    function abrirBusqueda(f, disparador) {
+      const r = busquedaInversa(f.caso, f.indice);
+      const caja = $('#busqueda-resultado');
+      caja.replaceChildren(crear('p', { text: 'Buscando…' }));
+      abrirDialogo($('#dlg-busqueda'), disparador);
+      window.setTimeout(() => {
+        if (!r.length) {
+          caja.replaceChildren(
+            crear('div', { class: 'callout callout--warning' }, [icono('new_releases'), crear('div', null, [
+              crear('p', null, [crear('strong', { text: 'Sin coincidencias: contenido inédito.' })]),
+              crear('p', { class: 'mb-0', text: 'Puede ser nuevo o estar hecho por computadora. Revísalo con más cuidado.' })
+            ])]),
+            crear('p', { class: 'mb-0' }, ['Para buscar en internet, descarga el fotograma y súbelo a ', crear('a', { href: 'https://images.google.com/', target: '_blank', rel: 'noopener' }, ['Google Imágenes', crear('span', { class: 'sr-only', text: ' (se abre en otra pestaña)' })]), '.'])
+          );
+          return;
+        }
+        caja.replaceChildren(
+          crear('p', null, [crear('strong', { text: r.length + ' coincidencias' }), ', de la más antigua a la más reciente:']),
+          crear('ol', { class: 'hallazgos' }, r.map((h, i) => crear('li', { class: 'hallazgo' + (i === 0 ? ' hallazgo--antiguo' : '') }, [
+            copiar(f.canvas, 160),
+            crear('div', null, [
+              i === 0 ? crear('p', { class: 'hallazgo__sello' }, [icono('history'), 'Fecha más antigua']) : null,
+              crear('p', { class: 'hallazgo__fecha' }, [crear('time', { datetime: h.fecha, text: fechaLarga(h.fecha + 'T12:00:00') })]),
+              crear('p', { text: h.sitio }),
+              crear('p', { class: 'mb-0', text: h.nota })
+            ])
+          ])))
+        );
+      }, 600);
+    }
+
+    $('#frames-lista').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-frame-accion]');
+      if (!b) return;
+      const f = fotogramas[Number(b.dataset.frame)];
+      if (b.dataset.frameAccion === 'descargar') { descargarFotograma(f); anunciar(estadoFrames, 'Fotograma descargado.'); return; }
+      if (b.dataset.frameAccion === 'buscar') { abrirBusqueda(f, b); return; }
+      enLupa = f;
+      $('#lupa').replaceChildren(copiar(f.canvas, f.canvas.width));
+      $('#lupa-titulo').textContent = (f.seg === null ? '' : 'Fotograma ') + nombreFotograma(f);
+      $('#lupa-texto').textContent = f.etiqueta;
+      ponerZoom(1);
+      abrirDialogo(dlgFoto, b);
+    });
+
+    /* ---------- Fuentes de salud (HU-036) ---------- */
+    const adjuntas = [];
+    function pintarAlertasSalud(ver) {
+      const ul = $('#salud-lista');
+      $('#btn-salud').hidden = ver;
+      ul.hidden = !ver;
+      ul.replaceChildren.apply(ul, !ver ? [] : ALERTAS_SALUD.map((a, i) => crear('li', { class: 'item-row' }, [
+        crear('div', { class: 'item-row__top' }, [crear('span', { class: 'badge badge--info', text: a.entidad }), crear('span', { class: 'field__hint', text: a.fecha })]),
+        crear('p', null, [crear('a', { href: a.url, target: '_blank', rel: 'noopener' }, [a.titulo, crear('span', { class: 'sr-only', text: ' (se abre en otra pestaña)' })])]),
+        crear('button', { type: 'button', class: 'btn btn--secondary btn--block', 'data-adjuntar': String(i) }, [icono('attach_file'), crear('span', { class: 'adjuntar__texto', text: 'Adjuntar al veredicto' }), crear('span', { class: 'sr-only', text: ': ' + a.entidad })])
+      ])));
+      pintarAdjuntas();
+    }
+
+    function pintarAdjuntas() {
+      $$('[data-adjuntar]').forEach((b) => {
+        const puesta = adjuntas.indexOf(ALERTAS_SALUD[Number(b.dataset.adjuntar)]) >= 0;
+        $('.adjuntar__texto', b).textContent = puesta ? 'Adjuntada ✓' : 'Adjuntar al veredicto';
+        if (puesta) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      });
+      const ul = $('#ver-fuentes');
+      $('#ver-fuentes-campo').hidden = !adjuntas.length;
+      ul.replaceChildren.apply(ul, adjuntas.map((a, i) => crear('li', { class: 'fuente-adjunta' }, [
+        crear('span', null, [crear('strong', { text: a.entidad + ': ' }), a.titulo]),
+        crear('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'data-quitar': String(i) }, [icono('close'), crear('span', null, ['Quitar', crear('span', { class: 'sr-only', text: ' fuente ' + a.entidad })])])
+      ])));
+    }
+
+    $('#btn-salud').addEventListener('click', () => {
+      pintarAlertasSalud(true);
+      const primero = $('#salud-lista a');
+      if (primero) primero.focus();
+    });
+    $('#salud-lista').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-adjuntar]');
+      if (!b) return;
+      const a = ALERTAS_SALUD[Number(b.dataset.adjuntar)];
+      if (adjuntas.indexOf(a) >= 0) { anunciar($('#salud-status'), 'Esta fuente ya está en el veredicto.'); return; }
+      adjuntas.push(a);
+      pintarAdjuntas();
+      pintarVista();
+      anunciar($('#salud-status'), 'Fuente de ' + a.entidad + ' agregada al veredicto.');
+    });
+    $('#ver-fuentes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quitar]');
+      if (!b) return;
+      const fuera = adjuntas.splice(Number(b.dataset.quitar), 1)[0];
+      pintarAdjuntas();
+      pintarVista();
+      explicacion.focus();
+      anunciar(estadoEditor, 'Quitamos la fuente de ' + fuera.entidad + '.');
+    });
+
+    const RESPUESTA_CMP = {
+      vacio: ['callout--warning', 'edit', 'Escribe el nombre del médico.'],
+      habilitado: ['callout--success', 'verified', 'Figura como médico habilitado (ejemplo).'],
+      'no-registrado': ['callout--warning', 'person_off', 'No figura en el registro (ejemplo). Puede ser un falso médico.'],
+      'no-esta': ['', 'info', 'No está entre los nombres de ejemplo. Búscalo en la página oficial del CMP.']
+    };
+    $('#form-cmp').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = buscarMedico($('#cmp-nombre').value);
+      const d = RESPUESTA_CMP[r.estado];
+      $('#cmp-resultado').replaceChildren(crear('div', { class: ('callout ' + d[0]).trim() }, [icono(d[1]), crear('p', { class: 'mb-0' }, [r.nombre ? crear('strong', { text: 'Dr. ' + r.nombre + '. ' }) : null, d[2]])]));
+    });
+
+    /* ---------- Editor (HU-041, HU-042) ---------- */
     const form = $('#form-veredicto');
     const conclusion = $('#ver-conclusion');
     const explicacion = $('#ver-explicacion');
-    const contador = $('#ver-contador');
     const alerta = $('#jerga-alerta');
     const listaJergas = $('#jerga-lista');
     const estadoEditor = $('#editor-status');
-    let ultimasJergas = '';
+    const MAX_CONCLUSION = 60;
+    const MAX_EXPLICACION = 160;
 
-    function actualizarContador() {
-      const n = explicacion.value.length;
-      contador.textContent = n + ' / 160 caracteres';
-      contador.classList.toggle('char-count--over', n > 160);
+    function contar(campo, contador, max) {
+      const n = campo.value.length;
+      contador.textContent = n + ' / ' + max + ' caracteres';
+      contador.classList.toggle('char-count--over', n > max);
+    }
+
+    const nivelElegido = () => NIVEL_VEREDICTO[$('#ver-veredicto').value];
+    const textoVeredicto = () => [conclusion.value.trim(), explicacion.value.trim()].filter(Boolean).join('. ');
+
+    /** Vista previa: así lo verá el adulto mayor en su chat. */
+    function pintarVista() {
+      const nivel = nivelElegido();
+      const caja = $('#vista-previa');
+      caja.className = 'wa-b wa-b--bot vista vista--' + nivel;
+      caja.replaceChildren(
+        crear('p', { class: 'vista__titulo' }, [icono(ICONO_NIVEL[nivel]), crear('strong', { text: conclusion.value.trim() || 'Aquí va tu conclusión' })]),
+        crear('p', { text: explicacion.value.trim() || 'Aquí va tu explicación sencilla.' })
+      );
+      if (adjuntas.length) caja.append(crear('p', { class: 'vista__fuente', text: 'Fuente: ' + adjuntas.map((a) => a.entidad).join(', ') }));
+    }
+
+    function pintarLectura() {
+      const texto = textoVeredicto();
+      const n = Math.round(indiceLegibilidad(texto));
+      const hayJerga = detectarJergas(texto).length > 0;
+      const barra = $('#lectura-barra');
+      const bien = n >= 70 && !hayJerga;
+      barra.setAttribute('aria-valuenow', String(n));
+      barra.classList.toggle('lectura__barra--bien', bien);
+      $('#lectura-relleno').style.width = n + '%';
+      $('#lectura-texto').textContent = !texto ? 'Legibilidad: escribe para medirla'
+        : 'Legibilidad: ' + n + ' de 100 · ' + (hayJerga ? 'Cambia las palabras técnicas' : (bien ? 'Óptima para adultos mayores' : 'Usa frases y palabras más cortas'));
     }
 
     function revisarJergas() {
-      const encontradas = detectarJergas(conclusion.value + ' ' + explicacion.value);
+      const texto = textoVeredicto();
+      const encontradas = detectarJergas(texto);
+      const subrayado = $('#jerga-texto');
+      subrayado.replaceChildren.apply(subrayado, partirPorJergas(texto).map((t) => (t.jerga ? crear('mark', { class: 'jerga', text: t.texto }) : t.texto)));
       const firma = encontradas.map((j) => j.termino).join(',');
-      if (firma === ultimasJergas) return encontradas;
-      ultimasJergas = firma;
-      listaJergas.replaceChildren.apply(listaJergas, encontradas.map((j) => crear('li', null, [
-        crear('button', { type: 'button', class: 'btn btn--secondary', 'data-jerga': j.termino }, [
-          icono('auto_fix_high'), 'Cambiar «' + j.termino + '» por «' + j.sencillo + '»'
-        ])
-      ])));
+      if (listaJergas.dataset.firma !== firma) {
+        listaJergas.dataset.firma = firma;
+        listaJergas.replaceChildren.apply(listaJergas, encontradas.map((j) => crear('li', null, [
+          crear('button', { type: 'button', class: 'btn btn--secondary', 'data-jerga': j.termino }, [
+            icono('auto_fix_high'), crear('span', { text: 'Cambiar «' + j.termino + '» por «' + j.sencillo + '»' })
+          ])
+        ])).concat(encontradas.length > 1 ? [crear('li', null, [
+          crear('button', { type: 'button', class: 'btn btn--primary', 'data-jerga': 'todas' }, [icono('auto_fix_high'), crear('span', { text: 'Cambiar todas' })])
+        ])] : []));
+        $('#jerga-cuantas').textContent = encontradas.length === 1 ? 'Encontramos 1 palabra técnica.' : 'Encontramos ' + encontradas.length + ' palabras técnicas.';
+      }
       alerta.hidden = encontradas.length === 0;
       return encontradas;
     }
 
+    function refrescarEditor() {
+      contar(conclusion, $('#ver-conclusion-contador'), MAX_CONCLUSION);
+      contar(explicacion, $('#ver-contador'), MAX_EXPLICACION);
+      const j = revisarJergas();
+      pintarLectura();
+      pintarVista();
+      pintarPaso();
+      return j;
+    }
+
     [conclusion, explicacion].forEach((campo) => campo.addEventListener('input', () => {
-      actualizarContador();
-      revisarJergas();
+      refrescarEditor();
       if (campo.getAttribute('aria-invalid') === 'true') {
-        if (campo === conclusion && conclusion.value.trim()) marcarCampo(conclusion, $('#ver-conclusion-error'), '');
-        if (campo === explicacion && explicacion.value.trim() && explicacion.value.length <= 160) marcarCampo(explicacion, $('#ver-explicacion-error'), '');
+        if (campo === conclusion && conclusion.value.trim() && conclusion.value.length <= MAX_CONCLUSION) marcarCampo(conclusion, $('#ver-conclusion-error'), '');
+        if (campo === explicacion && explicacion.value.trim() && explicacion.value.length <= MAX_EXPLICACION) marcarCampo(explicacion, $('#ver-explicacion-error'), '');
       }
     }));
 
     listaJergas.addEventListener('click', (e) => {
       const b = e.target.closest('[data-jerga]');
       if (!b) return;
-      const j = JERGAS.find((x) => x.termino === b.dataset.jerga);
-      [conclusion, explicacion].forEach((campo) => { j.re.lastIndex = 0; campo.value = campo.value.replace(j.re, j.sencillo); });
-      actualizarContador();
-      revisarJergas();
+      const cual = b.dataset.jerga;
+      [conclusion, explicacion].forEach((campo) => { campo.value = cambiarJergas(campo.value, cual === 'todas' ? '' : cual); });
+      refrescarEditor();
       explicacion.focus();
-      anunciar(estadoEditor, 'Cambiamos «' + j.termino + '» por «' + j.sencillo + '».');
+      anunciar(estadoEditor, cual === 'todas' ? 'Cambiamos todas las palabras técnicas.' : 'Cambiamos «' + cual + '» por palabras sencillas.');
+    });
+
+    $('#btn-tecnicismos').addEventListener('click', () => {
+      explicacion.value = TEXTO_TECNICO;
+      if (!conclusion.value.trim()) conclusion.value = 'ES FALSO: es una estafa';
+      refrescarEditor();
+      anunciar(estadoEditor, 'Pusimos un texto de prueba con palabras técnicas.');
     });
 
     $('#ver-veredicto').addEventListener('change', (e) => {
-      const ejemplo = { FALSO: 'ES FALSO: ', 'ENGAÑOSO': 'ES ENGAÑOSO: ', VERDADERO: 'ES VERDADERO: ' }[e.target.value];
-      conclusion.placeholder = ejemplo + '…';
+      conclusion.placeholder = { FALSO: 'ES FALSO: …', 'ENGAÑOSO': 'ES ENGAÑOSO: …', VERDADERO: 'ES VERDADERO: …' }[e.target.value];
+      pintarVista();
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!reserva) {
-        anunciar(estadoEditor, 'Primero acepta un caso de la cola de micro-tareas.');
+        anunciar(estadoEditor, 'Primero acepta un caso de la cola.');
         $('#cola-title').setAttribute('tabindex', '-1');
         $('#cola-title').focus();
         return;
       }
-      const okC = marcarCampo(conclusion, $('#ver-conclusion-error'), conclusion.value.trim() ? '' : 'La conclusión es obligatoria: escribe primero qué es (por ejemplo, “ES FALSO: …”).');
-      const largo = explicacion.value.trim().length;
-      const jergas = revisarJergas();
-      let mensaje = '';
-      if (!largo) mensaje = 'Escribe una explicación sencilla.';
-      else if (explicacion.value.length > 160) mensaje = 'La explicación tiene ' + explicacion.value.length + ' caracteres. Acórtala a 160 o menos.';
-      else if (jergas.length) mensaje = 'Cambia las palabras técnicas antes de publicar.';
-      const okE = marcarCampo(explicacion, $('#ver-explicacion-error'), mensaje);
+      let errorC = '';
+      if (!conclusion.value.trim()) errorC = 'La conclusión es obligatoria: escribe primero qué es (por ejemplo, “ES FALSO: …”).';
+      else if (conclusion.value.length > MAX_CONCLUSION) errorC = 'La conclusión tiene ' + conclusion.value.length + ' caracteres. Acórtala a 60 o menos.';
+      const jergas = refrescarEditor();
+      let errorE = '';
+      if (!explicacion.value.trim()) errorE = 'Escribe una explicación sencilla.';
+      else if (explicacion.value.length > MAX_EXPLICACION) errorE = 'La explicación tiene ' + explicacion.value.length + ' caracteres. Acórtala a 160 o menos.';
+      else if (jergas.length) errorE = 'Cambia las palabras técnicas antes de publicar.';
+      const okC = marcarCampo(conclusion, $('#ver-conclusion-error'), errorC);
+      const okE = marcarCampo(explicacion, $('#ver-explicacion-error'), errorE);
       if (!okC || !okE) {
         (okC ? explicacion : conclusion).focus();
         anunciar(estadoEditor, 'Revisa los campos marcados antes de publicar.');
@@ -2047,18 +3019,21 @@
       return 'Respuesta enviada a Erna. La verá en su historial de consultas de la app.';
     }
 
+    /* Publica para todos: la landing, el Bot y el chat lo reconocen (HU-045). */
     function publicar() {
       const t = TAREAS[reserva.id];
-      if (t.consulta) {
+      if (t.consulta && !t.consulta.anonima) {
         cerrarTarea(responderConsulta(t));
         return;
       }
+      if (t.consulta) responderConsulta(t); // rumor anónimo: se cierra y se publica para todos
       const registro = {
         id: Date.now(),
-        titulo: t.titulo,
+        titulo: t.consulta ? t.consulta.texto.slice(0, 90) : t.titulo,
         veredicto: $('#ver-veredicto').value,
         conclusion: conclusion.value.trim(),
         explicacion: explicacion.value.trim(),
+        fuentes: adjuntas.map((a) => ({ entidad: a.entidad, titulo: a.titulo, url: a.url })),
         fecha: new Date().toISOString(),
         familias: 1,
         tipo: t.tipoAlerta
@@ -2067,31 +3042,245 @@
       repo.push(registro);
       store.set('cc_repo_alertas', repo);
 
-      const nivel = registro.veredicto === 'VERDADERO' ? 'seguro' : (registro.veredicto === 'ENGAÑOSO' ? 'dudoso' : 'peligro');
       $('#repo-publicados').prepend(crear('li', { class: 'item-row' }, [
-        crear('div', { class: 'item-row__top' }, [crear('strong', { text: registro.titulo }), crear('span', { class: 'badge badge--' + nivel, text: registro.veredicto })]),
+        crear('div', { class: 'item-row__top' }, [crear('strong', { text: registro.titulo }), crear('span', { class: 'badge badge--' + nivelElegido(), text: registro.veredicto })]),
         crear('p', { text: registro.conclusion }),
         crear('p', { class: 'mb-0 field__hint', text: 'Publicado ahora · ya aparece en la landing' })
       ]));
-      cerrarTarea('Veredicto publicado en el Repositorio Comunitario. Ya aparece en la landing.');
+      cerrarTarea('Veredicto publicado. Ya aparece en la landing y el Bot ya lo reconoce.');
     }
 
     function cerrarTarea(mensaje) {
       const id = reserva.id;
       resueltas[id] = true;
+      adjuntas.length = 0;
+      form.reset();
       liberar('');
-      const b = botonDe(id);
-      b.textContent = 'Resuelto ✓';
-      b.setAttribute('aria-disabled', 'true');
-      $('#tarea-' + id).classList.add('task-card--resuelta');
       const kpi = $('#kpi-resueltos');
       kpi.textContent = String(parseInt(kpi.textContent, 10) + 1);
-      form.reset();
-      ultimasJergas = '';
-      revisarJergas();
-      actualizarContador();
+      refrescarEditor();
       anunciar(estadoEditor, mensaje);
     }
+
+    /* Arranque: recupera el caso de esta pestaña si aún tiene tiempo y nadie más lo tomó. */
+    refrescarEditor();
+    const previa = MiReserva.leer();
+    if (previa && TAREAS[previa.id] && previa.fin > Date.now() && !reservasVigentes()[previa.id]) reservar(previa.id, previa.fin);
+    else MiReserva.guardar(null);
+    pintarBotones();
+  }
+
+  /* ---------------------------------------------------------------------
+     CHAT DE WHATSAPP SIMULADO (HU-001, 003, 005, 006, 007, 009, 011, 012, 015, 031)
+     --------------------------------------------------------------------- */
+  const OTROS_CHATS = [
+    { id: 'r1', de: 'Grupo Vecinos', numero: null, texto: 'URGENTE: mañana Sedapal hará un corte de agua en todo Lima por 48 horas. Reenvía a todos tus contactos.' },
+    { id: 'r2', de: 'SMS desconocido', numero: '981444210', texto: 'SERPOST: tu paquete está retenido. Paga S/ 2.00 en serpost-entregas.info/pago' },
+    { id: 'r3', de: 'Grupo Familia', numero: null, texto: 'Bono Extraordinario S/ 700 del Estado. Ingresa tus datos hoy en bono-peru.top' }
+  ];
+  const AUDIO_INAUDIBLE = 'No pudimos escucharte bien, por favor graba tu mensaje un poquito más cerca del teléfono';
+
+  function initWhatsApp() {
+    const chat = $('#wa-chat');
+    const campo = $('#wa-texto');
+    const estado = $('#wa-status');
+    const mic = $('#btn-wa-mic');
+    let modoNumero = false;
+    let porBloquear = null;
+    const avisosVistos = [];
+
+    function burbuja(quien, hijos, opciones) {
+      const op = opciones || {};
+      const li = crear('li', { class: 'wa-b wa-b--' + quien }, [
+        crear('span', { class: 'sr-only', text: quien === 'yo' ? 'Tú: ' : 'ChequeaConmigo: ' }),
+        op.reenviado ? crear('p', { class: 'wa-b__reenviado' }, [icono('forward'), 'Reenviado muchas veces']) : null
+      ].concat(hijos, [crear('p', { class: 'wa-b__hora' }, [horaActual()].concat(quien === 'yo' ? [icono('done_all', 'wa-leido'), crear('span', { class: 'sr-only', text: ' Leído' })] : []))]));
+      chat.append(li);
+      chat.scrollTop = chat.scrollHeight;
+      return li;
+    }
+    const decir = (t) => burbuja('bot', [crear('p', { text: t })]);
+    const yo = (t, op) => burbuja('yo', [crear('p', { text: t })], op);
+
+    function botones(lista) {
+      return crear('div', { class: 'wa-botones', 'data-hu': 'HU-012' }, lista.map((b) => {
+        const el = crear('button', { type: 'button', class: 'btn btn--wa-opcion' }, [icono(b[1]), b[0]]);
+        el.addEventListener('click', b[2]);
+        return el;
+      }));
+    }
+
+    function bienvenida() {
+      burbuja('bot', [
+        crear('p', { text: '¡Hola! Soy ChequeaConmigo. Te ayudo a saber si algo es una estafa. ¿Qué quieres hacer?' }),
+        botones([
+          ['Consultar por voz', 'mic', () => { modoNumero = false; decir('Toca el micrófono verde y cuéntame tu duda.'); mic.focus(); }],
+          ['Reenviar mensaje', 'forward', () => { $('#wa-bandeja').open = true; decir('Abrí tu bandeja de otros chats. Elige qué mensaje reenviar.'); $('summary', $('#wa-bandeja')).focus(); }],
+          ['Dictar un número', 'dialpad', () => { modoNumero = true; decir('Dicta o escribe el número, cifra por cifra.'); mic.focus(); }]
+        ])
+      ]);
+    }
+
+    function telefonoFamiliar() { return limpiarTelefono(store.get('cc_app_familiar', { telefono: '987654321' }).telefono); }
+
+    function responder(res, remitente) {
+      const audio = textoAudio(res);
+      burbuja('bot', [crearTarjetaSemaforo(res, { nivelTitulo: 'h2', etiquetaTexto: 'Respondido por ChequeaConmigo', notaIA: false })]);
+      const etiqueta = crear('span', { text: 'Escuchar nota de voz · ' + audio.segundos + ' s' });
+      const boton = crear('button', { type: 'button', class: 'btn btn--wa-opcion', 'data-hu': 'HU-006' }, [icono('play_circle'), etiqueta]);
+      boton.addEventListener('click', () => alternarLectura(boton, etiqueta, audio.texto, estado));
+      burbuja('bot', [boton]);
+      if (res.nivel === 'peligro') {
+        const bloquear = crear('button', { type: 'button', class: 'btn btn--danger btn--lg btn--block', 'data-hu': 'HU-015' }, [icono('block'), 'Borrar y Bloquear Remitente']);
+        bloquear.addEventListener('click', () => { porBloquear = { numero: remitente || res.numero || null, boton: bloquear }; abrirDialogo($('#dlg-wa-bloquear'), bloquear); });
+        burbuja('bot', [crear('div', { class: 'btn-stack' }, [
+          bloquear,
+          crear('a', { class: 'btn btn--secondary btn--lg btn--block', href: 'tel:+51' + telefonoFamiliar(), 'data-hu': 'HU-031', 'data-llamar-familiar': true }, [icono('call'), 'Llamar a mi familiar de confianza'])
+        ])]);
+      }
+      anunciar(estado, ''); // el chat ya se anuncia solo (aria-live)
+    }
+
+    /** Analiza un mensaje y responde en menos de 4 s. */
+    function consultar(texto, remitente, aviso) {
+      const pedidoEn = Date.now();
+      const espera = decir(aviso || 'Analizando tu mensaje...');
+      window.setTimeout(() => { espera.remove(); responder(verificarYRegistrar(texto, 'WhatsApp', pedidoEn), remitente); }, menosMovimiento() ? 300 : 1100);
+    }
+
+    function consultarNumero(texto) {
+      const r = respuestaNumero(texto);
+      if (!r.nivel) { decir(r.explicacion); return; }
+      modoNumero = false;
+      responder(Object.assign(r, registrarConsulta(r, 'Consulta sobre el número ' + r.formato, 'WhatsApp')));
+    }
+
+    function atender(texto) {
+      if (/^\W*(hola|buenas|buenos dias)\b/.test(normalizar(texto))) { modoNumero = false; bienvenida(); return; }
+      const n = leerNumeroDictado(texto);
+      const soloNumero = /^[\d\s+-]+$/.test(texto) && n.digitos.length > 5;
+      if (modoNumero || soloNumero) consultarNumero(texto);
+      else consultar(texto);
+    }
+
+    $('#wa-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = campo.value.trim();
+      if (!t) { anunciar(estado, 'Escribe un mensaje o usa el micrófono.'); campo.focus(); return; }
+      yo(t);
+      campo.value = '';
+      atender(t);
+    });
+    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#wa-form').requestSubmit(); } });
+    $('#btn-wa-hola').addEventListener('click', () => { yo('Hola'); bienvenida(); });
+
+    /* --- Nota de voz: hasta 60 s, transcripción y audio inaudible (HU-001) --- */
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let grabando = null;
+
+    function notaDeVoz(segundos) {
+      burbuja('yo', [crear('p', { class: 'wa-nota' }, [icono('mic'), crear('span', { class: 'wa-nota__barra', 'aria-hidden': 'true' }), 'Nota de voz · 0:' + String(Math.max(1, segundos)).padStart(2, '0')])]);
+    }
+    function transcribir(texto, ejemplo) {
+      const espera = decir('Escuchando tu consulta...');
+      window.setTimeout(() => {
+        espera.remove();
+        if (!texto) { decir(AUDIO_INAUDIBLE); return; }
+        decir('Escuchamos' + (ejemplo ? ' (ejemplo: no pudimos usar el micrófono)' : '') + ': “' + texto + '”');
+        atender(texto);
+      }, 1500);
+    }
+    function detener() {
+      const g = grabando;
+      if (!g) return;
+      grabando = null;
+      window.clearInterval(g.reloj);
+      if (g.rec) { try { g.rec.stop(); } catch (e) { /* ya detenido */ } }
+      mic.setAttribute('aria-pressed', 'false');
+      $('#wa-mic-texto').textContent = 'Grabar nota de voz';
+      $('#wa-grabando').hidden = true;
+      notaDeVoz(Math.min(59, Math.round((Date.now() - g.inicio) / 1000)));
+      // El reconocimiento puede tardar un poco en entregar lo último que oyó.
+      window.setTimeout(() => transcribir(g.texto || (g.real ? '' : g.ejemplo), !g.real), g.real ? 700 : 0);
+    }
+    mic.addEventListener('click', () => {
+      if (grabando) { detener(); return; }
+      Voz.detener();
+      const g = { inicio: Date.now(), texto: '', real: false, rec: null,
+        ejemplo: modoNumero ? 'nueve cinco cuatro uno dos tres cuatro cinco seis' : 'Me llegó un mensaje del banco, me piden la clave de mi tarjeta hoy mismo' };
+      grabando = g;
+      if (Rec && window.isSecureContext && window.location.protocol !== 'file:') {
+        try {
+          g.rec = new Rec();
+          g.rec.lang = 'es-PE';
+          g.rec.continuous = true;
+          g.rec.interimResults = true;
+          g.rec.onresult = (ev) => { g.texto = Array.prototype.map.call(ev.results, (r) => r[0].transcript).join(' ').trim(); };
+          g.rec.onerror = (ev) => { if (ev.error !== 'no-speech') g.real = false; };
+          g.real = true;
+          g.rec.start();
+        } catch (e) { g.real = false; }
+      }
+      mic.setAttribute('aria-pressed', 'true');
+      $('#wa-mic-texto').textContent = 'Detener y enviar nota de voz';
+      $('#wa-grabando').hidden = false;
+      $('#wa-reloj').textContent = '0:00';
+      anunciar(estado, 'Grabando. Toca otra vez el micrófono para enviar.');
+      g.reloj = window.setInterval(() => {
+        const s = Math.floor((Date.now() - g.inicio) / 1000);
+        $('#wa-reloj').textContent = s >= 60 ? '1:00' : '0:' + String(s).padStart(2, '0');
+        if (s >= 60) detener();
+      }, 250);
+    });
+    $('#btn-wa-vacio').addEventListener('click', () => { notaDeVoz(3); transcribir('', false); });
+
+    /* --- Reenviar mensajes de otros chats (HU-011) --- */
+    function reenviar(m) {
+      yo(m.texto, { reenviado: true });
+      consultar(m.texto + (m.numero ? ' ' + m.numero : ''), m.numero, 'Analizando mensaje reenviado...');
+    }
+    OTROS_CHATS.forEach((m) => {
+      const boton = crear('button', { type: 'button', class: 'btn btn--secondary' }, ['↪ Reenviar a ChequeaConmigo', crear('span', { class: 'sr-only', text: ': ' + m.de })]);
+      boton.addEventListener('click', () => reenviar(m));
+      $('#wa-bandeja-lista').append(crear('li', { class: 'wa-bandeja__item' }, [
+        crear('label', { class: 'option-card' }, [crear('input', { type: 'checkbox', value: m.id }), crear('span', null, [crear('strong', { text: m.de + (m.numero ? ' · ' + formatearTelefono(m.numero) : '') }), crear('br'), m.texto])]),
+        boton
+      ]));
+    });
+    $('#btn-reenviar-varios').addEventListener('click', () => {
+      const marcados = $$('#wa-bandeja-lista input:checked').map((c) => OTROS_CHATS.find((m) => m.id === c.value));
+      if (!marcados.length) { anunciar(estado, 'Marca al menos un mensaje.'); return; }
+      marcados.forEach((m, i) => window.setTimeout(() => reenviar(m), i * 1400));
+      $$('#wa-bandeja-lista input:checked').forEach((c) => { c.checked = false; });
+    });
+
+    /* --- Bloquear y deshacer (HU-015) --- */
+    $('#btn-wa-si-bloquear').addEventListener('click', () => {
+      const p = porBloquear;
+      cerrarDialogo($('#dlg-wa-bloquear'));
+      if (!p) return;
+      const nuevo = p.numero && !ListaNegra.tiene(p.numero);
+      if (nuevo) ListaNegra.agregar(p.numero);
+      p.boton.disabled = true;
+      const deshacer = crear('button', { type: 'button', class: 'btn btn--secondary' }, [icono('undo'), 'Deshacer']);
+      burbuja('bot', [crear('p', null, [crear('strong', { text: 'Número bloqueado. Ya estás a salvo' })]), deshacer]);
+      deshacer.addEventListener('click', () => { if (nuevo) ListaNegra.quitar(p.numero); p.boton.disabled = false; deshacer.remove(); decir('Deshicimos el bloqueo.'); p.boton.focus(); });
+      deshacer.focus();
+    });
+
+    /* --- Avisos del familiar de confianza (HU-021, HU-029) --- */
+    function pintarAvisos() {
+      store.get('cc_chat_avisos', []).forEach((a) => {
+        if (avisosVistos.indexOf(a.id) >= 0) return;
+        avisosVistos.push(a.id);
+        burbuja('bot', [crear('p', { class: 'wa-b__familiar' }, [icono('family_restroom'), crear('strong', { text: 'Tu familiar de confianza' })]), crear('p', { text: a.texto })]);
+      });
+      $$('[data-llamar-familiar]').forEach((el) => el.setAttribute('href', 'tel:+51' + telefonoFamiliar()));
+    }
+    decir('Este es el chat oficial de ChequeaConmigo. Envía “Hola” para empezar. No necesitas registrarte.');
+    if (window.location.protocol === 'file:') decir('Abriste esta página con doble clic: los avisos a tu familiar podrían no llegar.');
+    pintarAvisos();
+    window.addEventListener('storage', (e) => { if (e.key === 'cc_chat_avisos' || e.key === 'cc_app_familiar') pintarAvisos(); });
   }
 
   /* ---------------------------------------------------------------------
@@ -2100,7 +3289,24 @@
   // Funciones puras expuestas para pruebas desde la consola del navegador.
   window.ChequeaConmigo = {
     analizarMensaje: analizarMensaje,
+    analizarEnlace: analizarEnlace,
+    buscarVerificacion: buscarVerificacion,
+    esRumor: esRumor,
+    leerNumeroDictado: leerNumeroDictado,
+    textoAudio: textoAudio,
+    respuestaNumero: respuestaNumero,
+    ListaNegra: ListaNegra,
+    registrarConsulta: registrarConsulta,
     detectarJergas: detectarJergas,
+    cambiarJergas: cambiarJergas,
+    unirVeredicto: unirVeredicto,
+    contarSilabas: contarSilabas,
+    indiceLegibilidad: indiceLegibilidad,
+    momentosDeVideo: momentosDeVideo,
+    busquedaInversa: busquedaInversa,
+    buscarMedico: buscarMedico,
+    ALERTAS_SALUD: ALERTAS_SALUD,
+    TEXTO_TECNICO: TEXTO_TECNICO,
     validarTelefono: validarTelefono,
     validarCorreoOTelefono: validarCorreoOTelefono,
     EJEMPLOS: EJEMPLOS
@@ -2112,7 +3318,8 @@
     landing: initLanding,
     app: initApp,
     'panel-familiar': initPanelFamiliar,
-    'panel-moderador': initPanelModerador
+    'panel-moderador': initPanelModerador,
+    whatsapp: initWhatsApp
   };
   const iniciar = INICIO[document.body.dataset.page];
   if (iniciar) iniciar();

@@ -1,6 +1,6 @@
 # Hallazgos y correcciones de accesibilidad y calidad
 
-Registro reproducible según la sesión U3S12 (dónde, pasos, esperado, observado, corrección y evidencia). Entorno: Google Chrome con Chrome DevTools y Lighthouse, servidor local `python -m http.server`, noviembre de 2026.
+Registro reproducible según la sesión U3S12 (dónde, pasos, esperado, observado, corrección y evidencia). Entorno: Google Chrome con Chrome DevTools y Lighthouse, servidor local `python -m http.server`, noviembre y diciembre de 2026.
 
 | # | Dónde | Pasos para reproducir | Esperado | Observado | Corrección aplicada | Evidencia |
 |---|---|---|---|---|---|---|
@@ -16,7 +16,12 @@ Registro reproducible según la sesión U3S12 (dónde, pasos, esperado, observad
 | 10 | Barra de estado simulada de la app | Verificador estático. | Glifos ocultos a lectores de pantalla. | Tres íconos sin `aria-hidden`. | `aria-hidden="true"` en cada ícono. | Verificador estático: OK. |
 | 11 | Motor de verificación (simulador) | Probar el ejemplo "Comunicado Oficial Gob.pe". | Solo motivos que correspondan al mensaje. | Aparecía "Promete un premio o bono" por la palabra "bonos" dentro de la dirección `gob.pe/bonos`. | Las palabras clave se buscan en el texto sin enlaces. | 10 casos de prueba con el veredicto esperado. |
 | 12 | Tarjeta "¿Cómo funciona?" | Revisar en tablet. | Insignias alineadas. | Las insignias del paso 2 quedaban con sangría y desalineadas. | Regla específica para `.step-card .badge-list`. | Captura de tablet. |
+| 13 | Botones con texto (todo el sitio) | Medir letra blanca sobre `#1565C0` y `#C62828`. | ≥ 7:1 | 5.75:1 y 5.62:1 (solo AA). | Fondos de botón `#0D47A1`, `#961717` y `#18571C`. | 8.63:1, 8.64:1 y 8.68:1. |
+| 14 | App y chat | Medir el texto de lectura. | 24 px (Capítulo IV). | 18 px. | Letra de 24 px en la app y el chat; botones de 20 px. | Sin desborde a 320 px con letra "Muy Grande". |
+| 15 | Chat (celular) | Abrir el chat en 390 px. | Micrófono y campo siempre visibles. | Quedaban fuera de la pantalla. | Barra de escribir fija abajo. | Captura 36a. |
+| 16 | Notificación de la app | Bloquear un número por error. | Poder deshacer. | No se podía. | Botón "Deshacer bloqueo". | Captura 10b. |
+| 17 | Motor de verificación | Probar "Su cuenta BCP será bloqueada en 2 horas, actualice aquí". | Rojo. | Salía amarillo. | Regla de amenaza del banco con pedido de acción. | 156 pruebas del motor. |
 
 ## Resultado de las auditorías finales (Lighthouse)
 
-Ver `../capturas/lighthouse/` (fuera de esta carpeta) o las capturas del Word. Puntaje de **Accesibilidad: 100** en las 4 páginas, tanto en Desktop como en Mobile, en la versión final con las correcciones de diseño.
+Ver `../capturas/lighthouse/` (fuera de esta carpeta) o las capturas del Word. Puntaje de **Accesibilidad: 100** en las 5 páginas, tanto en Desktop como en Mobile, en la versión final con las correcciones de diseño.

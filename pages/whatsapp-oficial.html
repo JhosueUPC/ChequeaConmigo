@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Oficial de WhatsApp (simulación) · ChequeaConmigo</title>
+  <meta name="description" content="Simulación académica del chat oficial de ChequeaConmigo en WhatsApp: consulta por voz, reenvía mensajes o dicta un número sospechoso.">
+  <meta name="theme-color" content="#075E54">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0..1,0&amp;display=block">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="wa-page" data-page="whatsapp">
+  <a class="skip-link" href="#wa-texto">Saltar a escribir un mensaje</a>
+  <div class="wa" data-hu="HU-009">
+    <header class="wa-bar">
+      <a class="wa-bar__volver" href="../index.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span class="sr-only">Volver a la página de ChequeaConmigo</span></a>
+      <h1 class="wa-bar__titulo">
+        <button type="button" id="btn-wa-perfil" data-abrir-dialogo="dlg-wa-perfil">
+          <img src="../assets/icons/logo-chequeaconmigo-blanco.svg" alt="" width="44" height="44">
+          <span><span class="wa-bar__nombre">ChequeaConmigo <span class="material-symbols-outlined icon-fill" aria-hidden="true">verified</span><span class="sr-only">(cuenta verificada)</span></span><span class="wa-bar__estado">En línea · Toca para ver el perfil</span></span>
+        </button>
+      </h1>
+    </header>
+
+    <main id="main" class="wa-main">
+      <p class="wa-aviso"><span class="material-symbols-outlined" aria-hidden="true">science</span><span><strong>Simulación académica.</strong> No es WhatsApp ni envía mensajes reales.</span></p>
+      <ol class="wa-chat" id="wa-chat" aria-label="Mensajes del chat" aria-live="polite" tabindex="0"></ol>
+
+      <p class="status-msg" id="wa-status" role="status"></p>
+      <div class="wa-acciones">
+        <button type="button" class="btn btn--secondary" id="btn-wa-hola"><span class="material-symbols-outlined" aria-hidden="true">waving_hand</span><span>Enviar Hola</span></button>
+        <button type="button" class="btn btn--ghost" id="btn-wa-vacio" data-hu="HU-001"><span class="material-symbols-outlined" aria-hidden="true">mic_off</span><span>Simular audio vacío/inaudible</span></button>
+      </div>
+
+      <details class="wa-bandeja" id="wa-bandeja" data-hu="HU-011">
+        <summary>Bandeja de otros chats para reenviar</summary>
+        <ul class="wa-bandeja__lista" id="wa-bandeja-lista"></ul>
+        <button type="button" class="btn btn--wa btn--block" id="btn-reenviar-varios"><span class="material-symbols-outlined" aria-hidden="true">forward</span><span>Reenviar los marcados</span></button>
+      </details>
+
+      <form class="wa-form" id="wa-form" novalidate>
+        <div class="wa-form__campo">
+          <label for="wa-texto" class="sr-only">Escribe un mensaje</label>
+          <textarea class="textarea" id="wa-texto" rows="1" placeholder="Escribe un mensaje"></textarea>
+          <button type="submit" class="wa-redondo" id="btn-wa-enviar"><span class="material-symbols-outlined" aria-hidden="true">send</span><span class="sr-only">Enviar mensaje</span></button>
+          <button type="button" class="wa-redondo wa-mic" id="btn-wa-mic" aria-pressed="false" data-hu="HU-001 HU-003"><span class="material-symbols-outlined icon-fill" aria-hidden="true">mic</span><span class="sr-only" id="wa-mic-texto">Grabar nota de voz</span></button>
+        </div>
+        <p class="wa-grabando" id="wa-grabando" hidden><span class="wa-onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Grabando <strong id="wa-reloj">0:00</strong> de 1:00 · Toca el micrófono para enviar</span></p>
+      </form>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="dlg-wa-perfil" aria-labelledby="wa-perfil-titulo">
+    <div class="dialog__header">
+      <h2 id="wa-perfil-titulo">Perfil verificado</h2>
+      <button type="button" class="btn btn--ghost" data-cerrar-dialogo><span class="material-symbols-outlined" aria-hidden="true">close</span><span>Cerrar</span></button>
+    </div>
+    <div class="dialog__body wa-perfil">
+      <img src="../assets/icons/logo-chequeaconmigo.svg" alt="" width="96" height="96">
+      <p class="wa-perfil__nombre">ChequeaConmigo</p>
+      <span class="badge badge--seguro"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified</span>Cuenta verificada (simulada)</span>
+      <p><strong>+51 999 000 123</strong><br><span class="muted">Número de ejemplo: no llames ni escribas.</span></p>
+      <p>Te ayudamos a saber si un mensaje, enlace o llamada es una estafa. Gratis y sin registro.</p>
+      <p class="mb-0"><strong>Clarify Innovation Labs — UPC</strong></p>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="dlg-wa-bloquear" aria-labelledby="wa-bloq-titulo">
+    <div class="dialog__body">
+      <h2 id="wa-bloq-titulo">¿Borrar y bloquear?</h2>
+      <p>Borraremos el mensaje y bloquearemos al remitente. Podrás deshacerlo después.</p>
+      <div class="btn-stack">
+        <button type="button" class="btn btn--danger btn--lg btn--block" id="btn-wa-si-bloquear"><span class="material-symbols-outlined" aria-hidden="true">block</span><span>Sí, borrar y bloquear</span></button>
+        <button type="button" class="btn btn--secondary btn--lg btn--block" data-cerrar-dialogo>Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="../js/main.js"></script>
+</body>
+</html>

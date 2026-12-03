@@ -47,27 +47,18 @@
         <span class="badge badge--seguro"><span class="material-symbols-outlined icon-fill" aria-hidden="true">verified_user</span>Erna está protegida</span>
       </div>
 
-      <ul class="kpis">
-        <li class="card kpi">
-          <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
-          <span><span class="kpi__num" id="kpi-alertas">1</span><span class="kpi__label">fichas de riesgo financiero pendientes</span></span>
-        </li>
-        <li class="card kpi">
-          <span class="material-symbols-outlined" aria-hidden="true">forum</span>
-          <span><span class="kpi__num" id="kpi-consultas">0</span><span class="kpi__label">consultas de Erna por responder</span></span>
-        </li>
-        <li class="card kpi">
-          <span class="material-symbols-outlined" aria-hidden="true">shield</span>
-          <span><span class="kpi__num">14</span><span class="kpi__label">estafas bloqueadas este mes</span></span>
-        </li>
-      </ul>
+      <div class="alerta-espejo" id="alerta-espejo" role="alert" hidden><span class="material-symbols-outlined icon-fill" aria-hidden="true">crisis_alert</span><strong id="alerta-espejo-texto"></strong></div>
+      <section class="card privacidad-activa" aria-labelledby="filtro-priv-title" data-hu="HU-023">
+        <h2 id="filtro-priv-title"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Filtro de Privacidad Activo</h2>
+        <p class="mb-0" id="privacidad-contador" role="status"></p>
+      </section>
 
       <div class="panel-grid">
         <div class="panel-col">
           <!-- Fichas Ejecutivas de Incidencia generadas por notificaciones no seguras -->
           <section class="card panel-card" aria-labelledby="fichas-title" data-hu="HU-025 HU-026 HU-029 HU-031">
-            <h2 id="fichas-title"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>Notificaciones no seguras de Erna</h2>
-            <p class="muted">Cada notificación no segura detectada en el celular de Erna genera una Ficha Ejecutiva de Incidencia. Elige qué quieres revisar:</p>
+            <h2 id="fichas-title"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>Fichas Ejecutivas de Incidencia</h2>
+            <p class="muted">Elige qué quieres revisar:</p>
             <div class="pill-group" role="group" aria-label="Filtrar fichas por nivel de riesgo">
               <button type="button" class="pill" aria-pressed="true" data-filtro-riesgo="financiero">Riesgo financiero (grave)</button>
               <button type="button" class="pill" aria-pressed="false" data-filtro-riesgo="medio">Riesgo medio / dudoso</button>
@@ -151,11 +142,30 @@
               <button type="submit" class="btn btn--primary btn--block">
                 <span class="material-symbols-outlined" aria-hidden="true">person_add</span><span>Vincular contacto de rescate</span>
               </button>
+              <div class="callout" id="rescate-paso2" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">mark_email_read</span>
+                <div><p id="rescate-paso2-texto"></p><button type="button" class="btn btn--secondary" id="btn-rescate-confirmar">Simular confirmación</button></div>
+              </div>
               <p class="status-msg" id="rescate-status" role="status"></p>
             </form>
           </section>
         </div>
       </div>
+
+      <ul class="kpis">
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+          <span><span class="kpi__num" id="kpi-alertas">1</span><span class="kpi__label">fichas de riesgo financiero pendientes</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+          <span><span class="kpi__num" id="kpi-consultas">0</span><span class="kpi__label">consultas de Erna por responder</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+          <span><span class="kpi__num">14</span><span class="kpi__label">estafas bloqueadas este mes</span></span>
+        </li>
+      </ul>
     </div>
   </main>
 

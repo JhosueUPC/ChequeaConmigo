@@ -40,34 +40,22 @@
   <main id="main" class="panel-main">
     <div class="container">
       <div class="panel-title">
-        <div>
-          <h1>Panel del Moderador</h1>
-          <p>Elige una micro-tarea, revísala con las herramientas y publica un veredicto fácil de entender.</p>
-        </div>
+        <h1>Panel del Moderador</h1>
         <span class="badge badge--info"><span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span>Moderador voluntario</span>
       </div>
 
-      <ul class="kpis">
-        <li class="card kpi">
-          <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
-          <span><span class="kpi__num" id="kpi-resueltos">3</span><span class="kpi__label">casos resueltos hoy</span></span>
-        </li>
-        <li class="card kpi">
-          <span class="material-symbols-outlined" aria-hidden="true">groups</span>
-          <span><span class="kpi__num" id="kpi-familias">1 240</span><span class="kpi__label">familias protegidas por tus veredictos</span></span>
-        </li>
-        <li class="card kpi">
-          <span class="material-symbols-outlined" aria-hidden="true">timer</span>
-          <span><span class="kpi__num">9 min</span><span class="kpi__label">tiempo promedio por caso</span></span>
-        </li>
-      </ul>
+      <ol class="guia" aria-label="Pasos para resolver un caso">
+        <li class="guia__paso" data-paso="1" aria-current="step"><span class="guia__num" aria-hidden="true">1</span>Elige un caso</li>
+        <li class="guia__paso" data-paso="2"><span class="guia__num" aria-hidden="true">2</span>Analiza y busca fuentes</li>
+        <li class="guia__paso" data-paso="3"><span class="guia__num" aria-hidden="true">3</span>Escribe fácil y publica</li>
+      </ol>
 
       <div class="panel-grid">
         <div class="panel-col">
           <!-- 1. Cola de micro-tareas -->
           <section class="card panel-card" aria-labelledby="cola-title" data-hu="HU-037">
             <h2 id="cola-title"><span class="material-symbols-outlined" aria-hidden="true">checklist</span>Cola de Micro-Tareas</h2>
-            <div class="pill-group" role="group" aria-label="Filtrar micro-tareas por duración">
+            <div class="pill-group" role="group" aria-label="Filtrar casos por duración">
               <button type="button" class="pill" aria-pressed="true" data-filtro-min="todos">Todos</button>
               <button type="button" class="pill" aria-pressed="false" data-filtro-min="5">5 min</button>
               <button type="button" class="pill" aria-pressed="false" data-filtro-min="10">10 min</button>
@@ -80,9 +68,9 @@
                   <div>
                     <h3>Cadena: “corte de agua” en Lima</h3>
                     <p>Mensaje reenviado en grupos de WhatsApp de vecinos.</p>
-                    <div class="task-card__tags"><span class="badge badge--info">5 min</span><span class="badge badge--neutral">Texto</span></div>
+                    <div class="task-card__tags"><span class="badge badge--info">5 min</span><span class="badge badge--neutral">Texto</span><span class="badge badge--dudoso">Viralidad alta</span><span class="badge badge--neutral">Tema: Servicios</span></div>
                   </div>
-                  <button type="button" class="btn btn--primary" data-aceptar="t1">Aceptar Caso</button>
+                  <button type="button" class="btn btn--primary btn--aceptar" data-aceptar="t1">Aceptar Caso</button>
                 </article>
               </li>
               <li data-min="10">
@@ -91,9 +79,9 @@
                   <div>
                     <h3>Imagen de “bono” con el logo del Estado</h3>
                     <p>Captura que circula en Facebook con una dirección web sospechosa.</p>
-                    <div class="task-card__tags"><span class="badge badge--info">10 min</span><span class="badge badge--neutral">Imagen</span></div>
+                    <div class="task-card__tags"><span class="badge badge--info">10 min</span><span class="badge badge--neutral">Imagen</span><span class="badge badge--dudoso">Viralidad alta</span><span class="badge badge--neutral">Tema: Dinero</span></div>
                   </div>
-                  <button type="button" class="btn btn--primary" data-aceptar="t2">Aceptar Caso</button>
+                  <button type="button" class="btn btn--primary btn--aceptar" data-aceptar="t2">Aceptar Caso</button>
                 </article>
               </li>
               <li data-min="15">
@@ -102,9 +90,9 @@
                   <div>
                     <h3>Video de un “médico” que vende una cura para la diabetes</h3>
                     <p>Posible video manipulado que promociona un producto sin registro sanitario.</p>
-                    <div class="task-card__tags"><span class="badge badge--info">15 min</span><span class="badge badge--neutral">Video · Salud</span></div>
+                    <div class="task-card__tags"><span class="badge badge--info">15 min</span><span class="badge badge--neutral">Video</span><span class="badge badge--dudoso">Viralidad muy alta</span><span class="badge badge--neutral">Tema: Salud</span></div>
                   </div>
-                  <button type="button" class="btn btn--primary" data-aceptar="t3">Aceptar Caso</button>
+                  <button type="button" class="btn btn--primary btn--aceptar" data-aceptar="t3">Aceptar Caso</button>
                 </article>
               </li>
               <li data-min="5">
@@ -113,9 +101,9 @@
                   <div>
                     <h3>Audio de un “nieto detenido” que pide dinero</h3>
                     <p>Nota de voz reenviada a adultos mayores en Arequipa.</p>
-                    <div class="task-card__tags"><span class="badge badge--info">5 min</span><span class="badge badge--neutral">Audio</span></div>
+                    <div class="task-card__tags"><span class="badge badge--info">5 min</span><span class="badge badge--neutral">Audio</span><span class="badge badge--dudoso">Viralidad media</span><span class="badge badge--neutral">Tema: Dinero</span></div>
                   </div>
-                  <button type="button" class="btn btn--primary" data-aceptar="t4">Aceptar Caso</button>
+                  <button type="button" class="btn btn--primary btn--aceptar" data-aceptar="t4">Aceptar Caso</button>
                 </article>
               </li>
               <li data-min="10">
@@ -124,9 +112,9 @@
                   <div>
                     <h3>SMS de paquete retenido por S/ 2</h3>
                     <p>Variante nueva que usa otra dirección web.</p>
-                    <div class="task-card__tags"><span class="badge badge--info">10 min</span><span class="badge badge--neutral">Texto</span></div>
+                    <div class="task-card__tags"><span class="badge badge--info">10 min</span><span class="badge badge--neutral">Texto</span><span class="badge badge--dudoso">Viralidad media</span><span class="badge badge--neutral">Tema: Dinero</span></div>
                   </div>
-                  <button type="button" class="btn btn--primary" data-aceptar="t5">Aceptar Caso</button>
+                  <button type="button" class="btn btn--primary btn--aceptar" data-aceptar="t5">Aceptar Caso</button>
                 </article>
               </li>
               <li data-min="15">
@@ -135,60 +123,15 @@
                   <div>
                     <h3>Presentador de TV que anuncia una “inversión segura”</h3>
                     <p>Video con una voz que podría haber sido creada por computadora.</p>
-                    <div class="task-card__tags"><span class="badge badge--info">15 min</span><span class="badge badge--neutral">Video</span></div>
+                    <div class="task-card__tags"><span class="badge badge--info">15 min</span><span class="badge badge--neutral">Video</span><span class="badge badge--dudoso">Viralidad alta</span><span class="badge badge--neutral">Tema: Dinero</span></div>
                   </div>
-                  <button type="button" class="btn btn--primary" data-aceptar="t6">Aceptar Caso</button>
+                  <button type="button" class="btn btn--primary btn--aceptar" data-aceptar="t6">Aceptar Caso</button>
                 </article>
               </li>
             </ul>
-            <p class="muted" id="tareas-vacio" hidden>No hay micro-tareas con esta duración.</p>
+            <p class="field__hint">La viralidad es un dato de ejemplo.</p>
+            <p class="muted" id="tareas-vacio" hidden>No hay casos con esta duración.</p>
             <p class="status-msg" id="cola-status" role="status"></p>
-          </section>
-
-          <!-- 4. Editor pedagógico de veredictos -->
-          <section class="card panel-card" aria-labelledby="editor-title" data-hu="HU-041 HU-042">
-            <h2 id="editor-title"><span class="material-symbols-outlined" aria-hidden="true">edit_document</span>Editor Pedagógico de Veredictos</h2>
-            <p class="muted">Escribe para personas mayores: frases cortas, la conclusión primero y sin palabras técnicas.</p>
-            <form id="form-veredicto" novalidate>
-              <div class="field">
-                <label for="ver-caso">Caso</label>
-                <input class="input" id="ver-caso" name="caso" type="text" readonly value="Acepta un caso de la cola" aria-describedby="ver-caso-ayuda">
-                <p class="field__hint" id="ver-caso-ayuda">Se completa al aceptar una micro-tarea.</p>
-              </div>
-              <div class="field">
-                <label for="ver-veredicto">Veredicto</label>
-                <select class="select" id="ver-veredicto" name="veredicto">
-                  <option value="FALSO">Falso / estafa</option>
-                  <option value="ENGAÑOSO">Engañoso (mezcla verdad y mentira)</option>
-                  <option value="VERDADERO">Verdadero</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="ver-conclusion">Conclusión (obligatoria, va primero)</label>
-                <input class="input" id="ver-conclusion" name="conclusion" type="text" maxlength="80" aria-describedby="ver-conclusion-ayuda ver-conclusion-error">
-                <p class="field__hint" id="ver-conclusion-ayuda">Ejemplo: ES FALSO: el video fue manipulado.</p>
-                <p class="field__error" id="ver-conclusion-error"></p>
-              </div>
-              <div class="field">
-                <label for="ver-explicacion">Explicación sencilla (máximo 160 caracteres)</label>
-                <textarea class="textarea" id="ver-explicacion" name="explicacion" rows="3" aria-describedby="ver-contador ver-explicacion-error"></textarea>
-                <p class="char-count" id="ver-contador">0 / 160 caracteres</p>
-                <p class="field__error" id="ver-explicacion-error"></p>
-              </div>
-              <div id="jerga-region" aria-live="polite">
-                <div class="callout callout--warning" id="jerga-alerta" hidden>
-                  <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-                  <div>
-                    <p><strong>Encontramos palabras técnicas.</strong> Cámbialas por palabras sencillas:</p>
-                    <ul class="jerga-lista" id="jerga-lista"></ul>
-                  </div>
-                </div>
-              </div>
-              <button type="submit" class="btn btn--primary btn--lg btn--block">
-                <span class="material-symbols-outlined" aria-hidden="true">publish</span><span>Publicar Veredicto</span>
-              </button>
-              <p class="status-msg" id="editor-status" role="status"></p>
-            </form>
           </section>
         </div>
 
@@ -208,65 +151,134 @@
             <p class="status-msg" id="reserva-status" role="status"></p>
           </section>
 
-          <!-- 3. Herramientas de análisis multimodal -->
-          <section class="card panel-card" aria-labelledby="tools-title" data-hu="HU-033 HU-034 HU-036">
-            <h2 id="tools-title"><span class="material-symbols-outlined" aria-hidden="true">biotech</span>Análisis Multimodal</h2>
-            <p id="tools-vacio">Acepta un caso para usar las herramientas.</p>
-            <div id="tools-activas" hidden>
-              <h3 class="tool-title">Fotogramas clave</h3>
-              <ul class="frames">
-                <li>
-                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="1">
-                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#1E3A5F"/><circle cx="80" cy="38" r="18" fill="#E2C7A9"/><rect x="52" y="58" width="56" height="32" rx="10" fill="#E2E8F0"/><rect x="72" y="45" width="16" height="3" rx="1.5" fill="#7A3E2B"/></svg>
-                    <span><span class="sr-only">Fotograma </span>00:02</span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="2">
-                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#1E3A5F"/><circle cx="84" cy="38" r="18" fill="#E2C7A9"/><rect x="56" y="58" width="56" height="32" rx="10" fill="#E2E8F0"/><ellipse cx="84" cy="47" rx="7" ry="4" fill="#7A3E2B"/></svg>
-                    <span><span class="sr-only">Fotograma </span>00:07</span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="3">
-                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#1E3A5F"/><circle cx="78" cy="38" r="18" fill="#D9BC9C"/><rect x="50" y="58" width="56" height="32" rx="10" fill="#E2E8F0"/><rect x="70" y="45" width="16" height="3" rx="1.5" fill="#7A3E2B"/><rect x="104" y="20" width="44" height="50" rx="6" fill="#FFFFFF"/><rect x="110" y="28" width="32" height="6" fill="#C62828"/></svg>
-                    <span><span class="sr-only">Fotograma </span>00:12</span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="frame-btn" aria-pressed="false" data-frame="4">
-                    <svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#0F2A4A"/><rect x="20" y="20" width="120" height="50" rx="8" fill="#FFFFFF"/><rect x="32" y="32" width="96" height="8" fill="#0F2A4A"/><rect x="32" y="48" width="60" height="8" fill="#1565C0"/></svg>
-                    <span><span class="sr-only">Fotograma </span>00:18</span>
-                  </button>
-                </li>
-              </ul>
-              <p class="tool-result" id="frame-resultado" aria-live="polite">Elige un fotograma para revisarlo.</p>
+          <section class="card panel-card" aria-labelledby="salud-title" data-hu="HU-036">
+            <h2 id="salud-title"><span class="material-symbols-outlined" aria-hidden="true">medical_information</span>Fuentes oficiales de salud</h2>
+            <button type="button" class="btn btn--secondary btn--block" id="btn-salud"><span class="material-symbols-outlined" aria-hidden="true">search</span><span>Consultar repositorios oficiales</span></button>
+            <ul class="repo-mini" id="salud-lista" hidden></ul>
+            <p class="status-msg" id="salud-status" role="status"></p>
+            <h3 class="tool-title">Verificar Profesional (CMP)</h3>
+            <form class="cmp" id="form-cmp" novalidate>
+              <div class="field mb-0">
+                <label for="cmp-nombre">Nombre del médico</label>
+                <input class="input" id="cmp-nombre" type="text" autocomplete="off" aria-describedby="cmp-ayuda">
+              </div>
+              <button type="submit" class="btn btn--secondary btn--block"><span class="material-symbols-outlined" aria-hidden="true">badge</span><span>Verificar Profesional</span></button>
+            </form>
+            <div class="tool-result" id="cmp-resultado" aria-live="polite"></div>
+            <p class="field__hint mb-0" id="cmp-ayuda">Nombres de ejemplo: Dr. Luis Pérez y Dr. Carlos Méndez. Para un caso real usa <a href="https://conoceatumedico.cmp.org.pe/" target="_blank" rel="noopener">Conoce a tu Médico<span class="sr-only"> (se abre en otra pestaña)</span></a> del Colegio Médico.</p>
+          </section>
+        </div>
+      </div>
 
-              <h3 class="tool-title">Búsqueda inversa</h3>
-              <button type="button" class="btn btn--secondary btn--block" id="btn-busqueda">
-                <span class="material-symbols-outlined" aria-hidden="true">image_search</span><span>Buscar la imagen original</span>
-              </button>
-              <div class="tool-result" id="busqueda-resultado" aria-live="polite"></div>
-
-              <h3 class="tool-title">Sugerencias Minsa / Digemid</h3>
-              <div class="tool-result" id="sugerencias-salud"></div>
+        <!-- 3. Herramientas de análisis -->
+        <section class="card panel-card panel-card--ancha" aria-labelledby="tools-title" data-hu="HU-033 HU-034">
+          <h2 id="tools-title"><span class="material-symbols-outlined" aria-hidden="true">biotech</span>Análisis Multimodal</h2>
+          <p id="tools-vacio">Acepta un caso para usar las herramientas.</p>
+          <div id="tools-activas" hidden>
+            <p class="mb-0" id="tools-sin-imagen" hidden>Este caso no tiene imágenes ni video: revisa el texto y busca fuentes.</p>
+            <div id="tools-video" hidden>
+              <button type="button" class="btn btn--primary btn--lg btn--block" id="btn-extraer"><span class="material-symbols-outlined" aria-hidden="true">movie</span><span>Extraer fotogramas clave</span></button>
+              <div class="field mt-1">
+                <label for="video-archivo">O prueba con un video tuyo (.mp4 o .webm)</label>
+                <input class="input" type="file" id="video-archivo" accept="video/mp4,video/webm,.mp4,.webm" aria-describedby="video-ayuda video-error">
+                <p class="field__hint" id="video-ayuda">Tu video no sale de tu computadora.</p>
+                <p class="field__error" id="video-error"></p>
+              </div>
             </div>
+            <div class="progress" id="frames-progreso" role="progressbar" aria-label="Extrayendo fotogramas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="progress__bar" id="frames-progreso-relleno"></div></div>
+            <p class="status-msg" id="frames-status" role="status"></p>
+            <ul class="frames" id="frames-lista" hidden></ul>
+          </div>
+        </section>
+
+      <div class="panel-grid panel-grid--editor">
+        <!-- 4. Editor pedagógico de veredictos -->
+        <section class="card panel-card" aria-labelledby="editor-title" data-hu="HU-041 HU-042">
+          <h2 id="editor-title"><span class="material-symbols-outlined" aria-hidden="true">edit_document</span>Editor Pedagógico de Veredictos</h2>
+          <button type="button" class="btn btn--soft btn--block" id="btn-tecnicismos" data-hu="HU-042"><span class="material-symbols-outlined" aria-hidden="true">spellcheck</span><span>Probar texto con tecnicismos</span></button>
+          <form class="mt-1" id="form-veredicto" novalidate>
+            <div class="field">
+              <label for="ver-caso">Caso</label>
+              <input class="input" id="ver-caso" name="caso" type="text" readonly value="Acepta un caso de la cola">
+            </div>
+            <div class="field">
+              <label for="ver-veredicto">Veredicto</label>
+              <select class="select" id="ver-veredicto" name="veredicto">
+                <option value="FALSO">Falso / estafa</option>
+                <option value="ENGAÑOSO">Engañoso (mezcla verdad y mentira)</option>
+                <option value="VERDADERO">Verdadero</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ver-conclusion">Conclusión directa (obligatoria, máximo 60 caracteres)</label>
+              <input class="input" id="ver-conclusion" name="conclusion" type="text" maxlength="60" placeholder="ES FALSO: …" aria-describedby="ver-conclusion-contador ver-conclusion-error">
+              <p class="char-count" id="ver-conclusion-contador">0 / 60 caracteres</p>
+              <p class="field__error" id="ver-conclusion-error"></p>
+            </div>
+            <div class="field">
+              <label for="ver-explicacion">Explicación sencilla (máximo 160 caracteres)</label>
+              <textarea class="textarea" id="ver-explicacion" name="explicacion" rows="3" aria-describedby="ver-contador ver-explicacion-error"></textarea>
+              <p class="char-count" id="ver-contador">0 / 160 caracteres</p>
+              <p class="field__error" id="ver-explicacion-error"></p>
+            </div>
+            <div class="lectura">
+              <p class="lectura__texto" id="lectura-texto">Legibilidad: escribe para medirla</p>
+              <div class="lectura__barra" id="lectura-barra" role="meter" aria-labelledby="lectura-texto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="lectura__relleno" id="lectura-relleno"></span><span class="lectura__meta"></span></div>
+              <p class="field__hint">Meta: 70 o más (índice Flesch-Szigriszt).</p>
+            </div>
+            <div class="field" id="ver-fuentes-campo" hidden>
+              <p class="field__label" id="ver-fuentes-titulo">Fuentes adjuntas</p>
+              <ul class="repo-mini mb-0" id="ver-fuentes" aria-labelledby="ver-fuentes-titulo"></ul>
+            </div>
+            <div aria-live="polite">
+              <div class="callout callout--warning" id="jerga-alerta" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                <div>
+                  <p><strong id="jerga-cuantas">Encontramos palabras técnicas.</strong></p>
+                  <p class="jerga-texto" id="jerga-texto"></p>
+                  <ul class="jerga-lista" id="jerga-lista"></ul>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg btn--block"><span class="material-symbols-outlined" aria-hidden="true">publish</span><span>Publicar Veredicto</span></button>
+            <p class="status-msg" id="editor-status" role="status"></p>
+          </form>
+        </section>
+
+        <div class="panel-col">
+          <section class="card panel-card" aria-labelledby="vista-title" data-hu="HU-041">
+            <h2 id="vista-title"><span class="material-symbols-outlined" aria-hidden="true">chat</span>Así lo verá en WhatsApp</h2>
+            <div class="vista-fondo"><div class="wa-b wa-b--bot vista" id="vista-previa"></div></div>
           </section>
 
           <!-- 5. Publicación al repositorio comunitario -->
           <section class="card panel-card" aria-labelledby="repo-title" data-hu="HU-045">
             <h2 id="repo-title"><span class="material-symbols-outlined" aria-hidden="true">public</span>Repositorio Comunitario</h2>
-            <p class="muted">Tus veredictos publicados aparecen aquí y en la landing.</p>
             <ul class="repo-mini" id="repo-publicados">
               <li class="item-row">
                 <div class="item-row__top"><strong>Falso corte de agua en todo Lima</strong><span class="badge badge--peligro">FALSO</span></div>
                 <p class="mb-0">Publicado el 26 de noviembre · 3 214 familias protegidas</p>
               </li>
             </ul>
-            <p><a href="../index.html#alertas">Ver el repositorio en la landing</a></p>
+            <p class="mb-0"><a href="../index.html#alertas">Ver el repositorio en la landing</a></p>
           </section>
         </div>
       </div>
+
+      <ul class="kpis">
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+          <span><span class="kpi__num" id="kpi-resueltos">3</span><span class="kpi__label">casos resueltos hoy</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+          <span><span class="kpi__num" id="kpi-familias">1 240</span><span class="kpi__label">familias protegidas por tus veredictos</span></span>
+        </li>
+        <li class="card kpi">
+          <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+          <span><span class="kpi__num">9 min</span><span class="kpi__label">tiempo promedio por caso</span></span>
+        </li>
+      </ul>
     </div>
   </main>
 
@@ -275,6 +287,34 @@
       <p>© 2026 Clarify Innovation Labs · ChequeaConmigo · Proyecto académico UPC 1ASI0784 – HCI for UX Design.</p>
     </div>
   </footer>
+
+  <dialog class="dialog dialog--wide" id="dlg-fotograma" aria-labelledby="lupa-titulo">
+    <div class="dialog__header">
+      <h2 id="lupa-titulo">Fotograma</h2>
+      <button type="button" class="btn btn--ghost" data-cerrar-dialogo><span class="material-symbols-outlined" aria-hidden="true">close</span><span>Cerrar</span></button>
+    </div>
+    <div class="dialog__body">
+      <p id="lupa-texto"></p>
+      <div class="lupa" id="lupa" tabindex="0" role="region" aria-label="Imagen ampliada: muévete con las flechas"></div>
+      <div class="lupa__botones">
+        <button type="button" class="btn btn--secondary" id="btn-alejar"><span class="material-symbols-outlined" aria-hidden="true">zoom_out</span><span>Alejar</span></button>
+        <span class="lupa__nivel" id="lupa-nivel" role="status">1×</span>
+        <button type="button" class="btn btn--secondary" id="btn-acercar"><span class="material-symbols-outlined" aria-hidden="true">zoom_in</span><span>Acercar</span></button>
+        <button type="button" class="btn btn--primary" id="btn-lupa-descargar"><span class="material-symbols-outlined" aria-hidden="true">download</span><span>Descargar</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--lateral" id="dlg-busqueda" aria-labelledby="busqueda-titulo">
+    <div class="dialog__header">
+      <h2 id="busqueda-titulo">Búsqueda inversa</h2>
+      <button type="button" class="btn btn--ghost" data-cerrar-dialogo><span class="material-symbols-outlined" aria-hidden="true">close</span><span>Cerrar</span></button>
+    </div>
+    <div class="dialog__body">
+      <p class="field__hint">Resultados de ejemplo.</p>
+      <div id="busqueda-resultado" aria-live="polite"></div>
+    </div>
+  </dialog>
 
   <script src="../js/main.js"></script>
 </body>

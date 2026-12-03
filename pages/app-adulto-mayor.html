@@ -97,6 +97,9 @@
         <button type="button" class="btn btn--secondary btn--lg btn--block solo-texto" data-ir="scr-consulta" data-hu="HU-009">
           <span class="material-symbols-outlined" aria-hidden="true">edit_note</span><span>Escribir o adjuntar una consulta</span>
         </button>
+        <a class="btn btn--wa btn--lg btn--block app-wa" href="whatsapp-oficial.html" target="_top" data-hu="HU-009">
+          <span class="material-symbols-outlined" aria-hidden="true">chat</span><span>Abrir Chat Oficial de WhatsApp</span>
+        </a>
         <h2 class="section-title">¿Qué te preocupa hoy?</h2>
         <ul class="quick-list" data-hu="HU-003">
           <li>
@@ -207,6 +210,9 @@
           <button type="button" class="btn btn--secondary btn--lg btn--block" id="btn-deshacer-bloqueo" hidden>
             <span class="material-symbols-outlined" aria-hidden="true">undo</span><span>Deshacer bloqueo</span>
           </button>
+          <a class="btn btn--primary btn--lg btn--block" id="btn-llamar-familiar" href="tel:+51987654321" data-familiar-tel data-hu="HU-031" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">call</span><span>Llamar a mi familiar de confianza</span>
+          </a>
           <button type="button" class="btn btn--secondary btn--lg btn--block" id="btn-dudas-familiar">
             <span class="material-symbols-outlined" aria-hidden="true">family_restroom</span><span>¿Aún tienes dudas? Enviar a mi familiar de confianza</span>
           </button>
@@ -360,6 +366,9 @@
           </button>
           <button type="button" class="btn btn--danger btn--lg btn--block" id="btn-contacto-bloquear">
             <span class="material-symbols-outlined" aria-hidden="true">block</span><span>Bloquear número</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--lg btn--block" id="btn-contacto-deshacer" data-hu="HU-015" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">undo</span><span>Deshacer bloqueo</span>
           </button>
         </div>
         <p class="status-msg" id="contacto-status" role="status"></p>
